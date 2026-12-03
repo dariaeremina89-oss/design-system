@@ -17,6 +17,15 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --no-audit --no-fund
+      - name: Name existing Vitest project before migration
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path('vitest.config.ts')
+          s = p.read_text()
+          assert s.count('  test: {') == 1
+          p.write_text(s.replace('  test: {', "  test: {\n    name: 'unit',", 1))
+          PY
       - name: Install official addon
         env:
           CI: 'true'
