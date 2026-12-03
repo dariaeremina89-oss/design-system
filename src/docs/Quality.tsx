@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { Input } from '../components/Input/Input';
+import { Select } from '../components/Select/Select';
+import './Quality.css';
 import { auditDimensions, componentAudits, type AuditDimension, type AuditStatus } from './audit-registry';
 
 const labels: Record<AuditDimension, string> = {
@@ -29,34 +32,34 @@ export function Quality() {
     (status === 'all' || dimensions.some(key => item.checks[key].status === status)),
   );
   return (
-    <section aria-label="Аудит качества">
+    <section className="fdoc-quality" aria-label="Аудит качества">
       <p>Записей компонентов: {componentAudits.length}. Направлений проверки: {auditDimensions.length}.</p>
       <p>Статусы относятся к подтвержденным результатам аудита, а не к последнему запуску CI. Наличие тестового файла не означает прохождение проверки.</p>
       <p>Accessibility: рекомендательные замечания, не блокируют CI и публикацию. Функциональные проверки клавиатуры и фокуса остаются обязательными.</p>
       <p>Замечания Accessibility: {advisoryFindings}. Замечания по другим направлениям: {otherFindings}.</p>
-      <ul aria-label="Сводка проверок">
-        {statusKeys.map(key => <li key={key}>{statuses[key]}: {counts[key]}</li>)}
+      <ul className="fdoc-quality__summary" aria-label="Сводка проверок">
+        {statusKeys.map(key => <li key={key}><span>{statuses[key]}</span><strong>{counts[key]}</strong></li>)}
       </ul>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'end' }}>
-        <label>Компонент<br /><input type="search" value={query} onChange={event => setQuery(event.target.value)} /></label>
-        <label>Направление<br /><select aria-label="Направление" value={dimension} onChange={event => setDimension(event.target.value as AuditDimension | 'all')}>
-          <option value="all">Все направления</option>
-          {auditDimensions.map(key => <option key={key} value={key}>{labels[key]}</option>)}
-        </select></label>
-        <label>Статус<br /><select aria-label="Статус" value={status} onChange={event => setStatus(event.target.value as AuditStatus | 'all')}>
-          <option value="all">Все статусы</option>
-          {statusKeys.map(key => <option key={key} value={key}>{statuses[key]}</option>)}
-        </select></label>
+      <div className="fdoc-quality__filters">
+        <Input label="Компонент" type="search" size="small" value={query}
+          placeholder="Название компонента" clearable onClear={() => setQuery('')}
+          onChange={event => setQuery(event.target.value)} />
+        <Select label="Направление" size="small" value={dimension}
+          options={[{ value: 'all', label: 'Все направления' }, ...auditDimensions.map(key => ({ value: key, label: labels[key] }))]}
+          onValueChange={value => setDimension(value as AuditDimension | 'all')} />
+        <Select label="Статус" size="small" value={status}
+          options={[{ value: 'all', label: 'Все статусы' }, ...statusKeys.map(key => ({ value: key, label: statuses[key] }))]}
+          onValueChange={value => setStatus(value as AuditStatus | 'all')} />
       </div>
       <p aria-live="polite">Найдено компонентов: {rows.length}</p>
-      <div role="region" aria-label="Матрица качества компонентов" tabIndex={0} style={{ overflowX: 'auto', maxWidth: '100%' }}>
+      <div role="region" aria-label="Матрица качества компонентов" tabIndex={0} className="fdoc-quality__matrix">
         <table>
           <thead><tr><th scope="col">Компонент</th>{dimensions.map(key => <th scope="col" key={key}>{labels[key]}{key === 'accessibility' ? ' (рекомендации)' : ''}</th>)}<th scope="col">Тесты</th></tr></thead>
           <tbody>{rows.map(item => <tr key={item.name}>
             <th scope="row">{item.name}</th>
             {dimensions.map(key => {
               const check = item.checks[key];
-              return <td key={key}>{check.status === 'not-checked' ? statuses[check.status] :
+              return <td key={key} data-audit-status={check.status} data-advisory={key === 'accessibility'}>{check.status === 'not-checked' ? statuses[check.status] :
                 <details><summary>{statuses[check.status]}{key === 'accessibility' && check.status === 'fail' ? ' (не блокирует)' : ''}</summary>
                   <p>Источник: {check.source}</p>
                   {check.expected && <p>Ожидалось: {check.expected}</p>}
