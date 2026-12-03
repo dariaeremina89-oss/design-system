@@ -8,10 +8,11 @@
     "build": "tsc -b && vite build",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "test": "vitest run",
+    "test": "vitest run --project=unit",
     "test:visual": "playwright test",
-    "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:watch": "vitest --project=unit",
+    "test:coverage": "vitest run --project=unit --coverage",
+    "test:stories": "vitest run --project=storybook"
   },
   "dependencies": {
     "react": "^19.3.0",
