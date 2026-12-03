@@ -6,6 +6,10 @@
 - Storybook Chromium: 420 passed, 78 failed, 498 total; 39 of 65 files passed.
 - Rule occurrences in log (not unique defects): color-contrast 103; aria-required-parent 36; label 15; aria-required-children 10; aria-prohibited-attr 3; landmark-unique 1; scrollable-region-focusable 1.
 
+## Policy
+
+Accessibility findings are advisory, not a CI or publication gate, per the design-system owner's decision on 2026-12-03. Storybook uses `a11y.test: 'todo'`. Known contrast limitations may be intentional; preserve approved tokens. The strict probe above remains historical evidence. Do not count advisory findings as accessibility conformance or discard them.
+
 ## Triage
 
 1. Required ARIA parent/child: inspect calendar and menu compositions, including isolated story wrappers. Fix actual component semantics separately from fixture semantics.
