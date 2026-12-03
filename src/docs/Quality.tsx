@@ -22,6 +22,8 @@ export function Quality() {
   for (const item of componentAudits) {
     for (const key of auditDimensions) counts[item.checks[key].status]++;
   }
+  const advisoryFindings = componentAudits.filter(item => item.checks.accessibility.status === 'fail').length;
+  const otherFindings = counts.fail - advisoryFindings;
   const rows = [...componentAudits].sort((a, b) => a.name.localeCompare(b.name)).filter(item =>
     item.name.toLowerCase().includes(query.trim().toLowerCase()) &&
     (status === 'all' || dimensions.some(key => item.checks[key].status === status)),
@@ -30,6 +32,8 @@ export function Quality() {
     <section aria-label="Аудит качества">
       <p>Записей компонентов: {componentAudits.length}. Направлений проверки: {auditDimensions.length}.</p>
       <p>Статусы относятся к подтвержденным результатам аудита, а не к последнему запуску CI. Наличие тестового файла не означает прохождение проверки.</p>
+      <p>Accessibility: рекомендательные замечания, не блокируют CI и публикацию. Функциональные проверки клавиатуры и фокуса остаются обязательными.</p>
+      <p>Замечания Accessibility: {advisoryFindings}. Замечания по другим направлениям: {otherFindings}.</p>
       <ul aria-label="Сводка проверок">
         {statusKeys.map(key => <li key={key}>{statuses[key]}: {counts[key]}</li>)}
       </ul>
@@ -47,13 +51,13 @@ export function Quality() {
       <p aria-live="polite">Найдено компонентов: {rows.length}</p>
       <div role="region" aria-label="Матрица качества компонентов" tabIndex={0} style={{ overflowX: 'auto', maxWidth: '100%' }}>
         <table>
-          <thead><tr><th scope="col">Компонент</th>{dimensions.map(key => <th scope="col" key={key}>{labels[key]}</th>)}<th scope="col">Тесты</th></tr></thead>
+          <thead><tr><th scope="col">Компонент</th>{dimensions.map(key => <th scope="col" key={key}>{labels[key]}{key === 'accessibility' ? ' (рекомендации)' : ''}</th>)}<th scope="col">Тесты</th></tr></thead>
           <tbody>{rows.map(item => <tr key={item.name}>
             <th scope="row">{item.name}</th>
             {dimensions.map(key => {
               const check = item.checks[key];
               return <td key={key}>{check.status === 'not-checked' ? statuses[check.status] :
-                <details><summary>{statuses[check.status]}</summary>
+                <details><summary>{statuses[check.status]}{key === 'accessibility' && check.status === 'fail' ? ' (не блокирует)' : ''}</summary>
                   <p>Источник: {check.source}</p>
                   {check.expected && <p>Ожидалось: {check.expected}</p>}
                   {check.actual && <p>Фактически: {check.actual}</p>}
