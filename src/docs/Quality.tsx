@@ -35,11 +35,11 @@ export function Quality() {
       </ul>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'end' }}>
         <label>Компонент<br /><input type="search" value={query} onChange={event => setQuery(event.target.value)} /></label>
-        <label>Направление<br /><select value={dimension} onChange={event => setDimension(event.target.value as AuditDimension | 'all')}>
+        <label>Направление<br /><select aria-label="Направление" value={dimension} onChange={event => setDimension(event.target.value as AuditDimension | 'all')}>
           <option value="all">Все направления</option>
           {auditDimensions.map(key => <option key={key} value={key}>{labels[key]}</option>)}
         </select></label>
-        <label>Статус<br /><select value={status} onChange={event => setStatus(event.target.value as AuditStatus | 'all')}>
+        <label>Статус<br /><select aria-label="Статус" value={status} onChange={event => setStatus(event.target.value as AuditStatus | 'all')}>
           <option value="all">Все статусы</option>
           {statusKeys.map(key => <option key={key} value={key}>{statuses[key]}</option>)}
         </select></label>
