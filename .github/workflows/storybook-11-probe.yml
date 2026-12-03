@@ -22,6 +22,10 @@ jobs:
         env:
           CI: 'true'
         run: npx --yes storybook@11.0.0 upgrade --yes
+      - name: Verify reproducible clean install after upgrade
+        run: npm ci --no-audit --no-fund
+      - name: Check dependency tree
+        run: npm ls storybook @storybook/addon-a11y @storybook/addon-docs @storybook/react-vite
       - name: Verify installed Storybook major
         run: node -e "const p=require('./node_modules/storybook/package.json'); if(!p.version.startsWith('11.')) process.exit(1); console.log(p.version)"
       - name: Save migration diff
