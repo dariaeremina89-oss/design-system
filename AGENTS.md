@@ -20,7 +20,7 @@ These rules apply to any contributor or AI assistant, independent of tooling.
 - Responsive: 320, 390, 768, 1280 px and breakpoint neighbors; narrow containers independently of viewport; long text and overflow.
 - Theming: light, dark, custom branding and brand-safe, including contrast.
 - Interaction: pointer, keyboard, focus, callbacks, cancellation/reset, async races and edge cases as applicable.
-- Accessibility: automated axe plus manual keyboard/focus/assistive technology checks where applicable; automated checks do not certify WCAG.
+- Accessibility: automated axe plus manual keyboard/focus/assistive technology checks where applicable; automated checks do not certify WCAG. Axe findings are advisory and must not block CI or publication. Use Storybook a11y.test: 'todo' to retain findings. Preserve approved design tokens and intentional contrast limitations, including custom branding. Record findings and distinguish intentional limitations from defects; do not suppress all accessibility checks. Functional keyboard and interaction regression assertions remain blocking.
 - Composition: reuse existing primitives, verify dependents and skeleton parity.
 - Docs: shared section order, accurate API and examples, Russian text uses е rather than ё, Storybook check descriptions reflect actual checks.
 - Tests: use existing Vitest and Playwright infrastructure; add requirement-specific regression tests; distinguish DOM assertions, pixel comparisons and Figma parity.
