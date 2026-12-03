@@ -26,6 +26,15 @@ jobs:
           assert s.count('  test: {') == 1
           p.write_text(s.replace('  test: {', "  test: {\n    name: 'unit',", 1))
           PY
+      - name: Apply agreed non-blocking accessibility policy
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path('.storybook/preview.ts')
+          s = p.read_text()
+          assert "test: 'error'" in s
+          p.write_text(s.replace("test: 'error'", "test: 'todo'"))
+          PY
       - name: Install official addon
         env:
           CI: 'true'
