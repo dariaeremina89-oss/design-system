@@ -165,7 +165,7 @@ export const LongText: Story = {
 
 export const FullWidth: Story = {
   args: { fullWidth: true, text: 'Full width' },
-  render: (args) => <div style={{ width: 320 }}><Button {...args} /></div>,
+  render: (args) => <div style={{ width: 320, maxWidth: '100%' }}><Button {...args} /></div>,
 };
 
 export const IconOnly: Story = {
