@@ -70,3 +70,24 @@ test('MultipleFileInput keyboard reorder preserves non-reorderable rows', async 
   await expect(rows.nth(3)).toContainText('Паспорт.pdf');
   await expect(rows.nth(4)).toContainText('Приложение.pdf');
 });
+
+for (const width of [320, 390, 768, 1280]) {
+  test(`Dropzone skeleton matches expected content at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const root = await open(page, 'dropzone--skeleton-parity');
+    const pairs = root.locator('[data-testid^="dropzone-parity-"]');
+    await expect(pairs).toHaveCount(34);
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    const measurements = await pairs.evaluateAll(elements => elements.map(pair => {
+      const loaded = pair.querySelector('[data-testid="dropzone"]')!.getBoundingClientRect();
+      const skeleton = pair.querySelector('[data-testid="dropzone-skeleton"]')!.getBoundingClientRect();
+      const atom = pair.querySelector('[data-testid="dropzone-skeleton"] > .fdoc-skeleton')!.getBoundingClientRect();
+      return { id: pair.getAttribute('data-testid'), loaded: loaded.height, skeleton: skeleton.height, atom: atom.height, width: loaded.width, skeletonWidth: skeleton.width };
+    }));
+    for (const row of measurements) {
+      expect(Math.abs(row.loaded - row.skeleton), row.id ?? '').toBeLessThanOrEqual(0.5);
+      expect(Math.abs(row.loaded - row.atom), row.id ?? '').toBeLessThanOrEqual(0.5);
+      expect(Math.abs(row.width - row.skeletonWidth), row.id ?? '').toBeLessThanOrEqual(0.5);
+    }
+  });
+}

@@ -184,6 +184,10 @@ describe('Dropzone', () => {
     const { rerender } = render(<Dropzone state="skeleton" />);
     expect(screen.getByTestId('dropzone-skeleton')).toBeInTheDocument();
     rerender(<Dropzone state="skeleton" align="center" />);
-    expect(screen.getByTestId('dropzone-skeleton')).toBeInTheDocument();
+    const skeleton = screen.getByTestId('dropzone-skeleton');
+    expect(skeleton).toBeInTheDocument();
+    expect(skeleton).toHaveAttribute('aria-hidden', 'true');
+    expect(skeleton.querySelector('[inert]')).not.toBeNull();
+    expect(skeleton.querySelector('input[type=file]')).toBeNull();
   });
 });

@@ -126,14 +126,6 @@ export function Dropzone({
     emit(event.dataTransfer.files);
   };
 
-  if (state === 'skeleton') {
-    return (
-      <div className={`fdoc-dropzone-skeleton fdoc-dropzone-skeleton--${align} ${className}`} data-testid="dropzone-skeleton">
-        <Skeleton width="100%" height="100%" shape="rounded" />
-      </div>
-    );
-  }
-
   const isError = activeState === 'error';
   const title = isError
     ? 'Вы загружаете недопустимые файлы'
@@ -142,6 +134,63 @@ export function Dropzone({
       : align === 'center'
         ? 'Или перетащите ваш файл сюда'
         : 'Перетащите файлы сюда, чтобы начать загрузку';
+
+  const content = align === 'left' ? (
+        <>
+          <span className="fdoc-dropzone__icon">
+            <Icon name={isError ? 'filled/exclamation_circle_filled' : 'doc-paper'} size={24} />
+          </span>
+          <div className="fdoc-dropzone__content">
+            <strong>{title}</strong>
+            {!disabled && (
+              <Requirements
+                align={align}
+                formats={effectiveFormats}
+                maxQuantity={effectiveMaxQuantity}
+                maxFileSize={effectiveMaxFileSize}
+                maxTotalSize={effectiveMaxTotalSize}
+                showFormats={showFormats}
+                showMaxQuantity={showMaxQuantity}
+                showMaxFileSize={showMaxFileSize}
+                showMaxTotalSize={showMaxTotalSize}
+              />
+            )}
+          </div>
+        </>
+      ) : (
+        <div className="fdoc-dropzone__center">
+          <Button size="medium" color="primary" iconLeft="arrow-upload" disabled={disabled} tabIndex={-1}>
+            Выбрать файл
+          </Button>
+          <div className="fdoc-dropzone__center-content">
+            <strong>{title}</strong>
+            {!disabled && (
+              <Requirements
+                align={align}
+                formats={effectiveFormats}
+                maxQuantity={effectiveMaxQuantity}
+                maxFileSize={effectiveMaxFileSize}
+                maxTotalSize={effectiveMaxTotalSize}
+                showFormats={showFormats}
+                showMaxQuantity={showMaxQuantity}
+                showMaxFileSize={showMaxFileSize}
+                showMaxTotalSize={showMaxTotalSize}
+              />
+            )}
+          </div>
+        </div>
+      );
+
+  if (state === 'skeleton') {
+    return (
+      <div className={`fdoc-dropzone-skeleton fdoc-dropzone-skeleton--${align} ${className}`} data-testid="dropzone-skeleton" aria-hidden="true">
+        <div className={`fdoc-dropzone fdoc-dropzone--${align} fdoc-dropzone--default fdoc-dropzone-skeleton__layout`} inert>
+          {content}
+        </div>
+        <Skeleton width="100%" height="100%" shape="rounded" />
+      </div>
+    );
+  }
 
   return (
     <div
@@ -202,51 +251,7 @@ export function Dropzone({
         }}
       />
 
-      {align === 'left' ? (
-        <>
-          <span className="fdoc-dropzone__icon">
-            <Icon name={isError ? 'filled/exclamation_circle_filled' : 'doc-paper'} size={24} />
-          </span>
-          <div className="fdoc-dropzone__content">
-            <strong>{title}</strong>
-            {!disabled && (
-              <Requirements
-                align={align}
-                formats={effectiveFormats}
-                maxQuantity={effectiveMaxQuantity}
-                maxFileSize={effectiveMaxFileSize}
-                maxTotalSize={effectiveMaxTotalSize}
-                showFormats={showFormats}
-                showMaxQuantity={showMaxQuantity}
-                showMaxFileSize={showMaxFileSize}
-                showMaxTotalSize={showMaxTotalSize}
-              />
-            )}
-          </div>
-        </>
-      ) : (
-        <div className="fdoc-dropzone__center">
-          <Button size="medium" color="primary" iconLeft="arrow-upload" disabled={disabled} tabIndex={-1}>
-            Выбрать файл
-          </Button>
-          <div className="fdoc-dropzone__center-content">
-            <strong>{title}</strong>
-            {!disabled && (
-              <Requirements
-                align={align}
-                formats={effectiveFormats}
-                maxQuantity={effectiveMaxQuantity}
-                maxFileSize={effectiveMaxFileSize}
-                maxTotalSize={effectiveMaxTotalSize}
-                showFormats={showFormats}
-                showMaxQuantity={showMaxQuantity}
-                showMaxFileSize={showMaxFileSize}
-                showMaxTotalSize={showMaxTotalSize}
-              />
-            )}
-          </div>
-        </div>
-      )}
+      {content}
     </div>
   );
 }
