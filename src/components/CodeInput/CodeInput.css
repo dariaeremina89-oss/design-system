@@ -15,6 +15,8 @@
   gap: var(--space-8);
   width: max-content;
   max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
 }
 
 .fdoc-code-input__row--phone {
@@ -23,6 +25,7 @@
 
 .fdoc-code-input__phone-parts {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: var(--space-12);
 }
