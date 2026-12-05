@@ -348,7 +348,6 @@ export function CodeInput({
             <span className="fdoc-code-input__phone-affix-measure">{content}</span>
             <Skeleton
               className="fdoc-code-input__phone-affix-skeleton"
-              width="100%"
               shape="text"
               textSize="subtitle"
             />

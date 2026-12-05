@@ -2,6 +2,10 @@ import { expect, test } from '@playwright/test';
 
 const examples = [
   { id: 'components-elements-snackbar--action-and-close', selector: '[data-testid="snackbar"]', desktopWidth: 480 },
+  { id: 'components-elements-snackbar--sizes', selector: '[data-testid="snackbar"]' },
+  { id: 'components-elements-snackbar--states', selector: '[data-testid="snackbar"]' },
+  { id: 'components-navigation-tabs--adaptive-overflow', selector: '[data-testid="adaptive-tabs-container"]' },
+  { id: 'components-navigation-pagination--states', selector: '.fdoc-button-pagination' },
   { id: 'components-actions-link--skeleton-sizes', selector: '.fdoc-link-skeleton' },
   { id: 'components-elements-infoblock--wide-container', selector: '[data-testid="info-block"]', desktopWidth: 640 },
   { id: 'components-indicators-linearprogress--linear-props', selector: '.fdoc-progress--linear', desktopWidth: 320 },

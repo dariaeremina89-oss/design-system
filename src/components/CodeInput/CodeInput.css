@@ -67,10 +67,11 @@
   visibility: hidden;
 }
 
-.fdoc-code-input__phone-affix-skeleton {
+.fdoc-code-input__phone-affix--skeleton > .fdoc-code-input__phone-affix-skeleton {
+  /* Match the measured text, including affixes shorter than 24px. */
   position: absolute;
-  top: 0;
-  left: 0;
+  inset-block-start: 0;
+  inset-inline: 0;
 }
 
 .fdoc-code-input__cell {

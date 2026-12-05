@@ -197,6 +197,17 @@ test('CodeInput skeleton follows Figma empty and filled geometry', async ({ page
   await expect(filledSuffix.locator('.fdoc-code-input__phone-affix-skeleton')).toBeVisible();
   await expect(filledPrefix.locator('.fdoc-code-input__phone-affix-measure')).toHaveCSS('visibility', 'hidden');
   await expect(filledSuffix.locator('.fdoc-code-input__phone-affix-measure')).toHaveCSS('visibility', 'hidden');
+  for (const affix of [emptyPrefix, emptySuffix, filledPrefix, filledSuffix]) {
+    const { measuredWidth, skeletonWidth, offset } = await affix.evaluate(element => {
+      const measured = element.querySelector('.fdoc-code-input__phone-affix-measure')!.getBoundingClientRect();
+      const skeleton = element.querySelector('.fdoc-code-input__phone-affix-skeleton')!.getBoundingClientRect();
+      return { measuredWidth: measured.width, skeletonWidth: skeleton.width, offset: skeleton.left - measured.left };
+    });
+    expect(measuredWidth).toBeGreaterThan(0);
+    expect(skeletonWidth).toBeCloseTo(measuredWidth, 1);
+    expect(offset).toBeCloseTo(0, 1);
+  }
+  expect((await emptySuffix.boundingBox())!.width).toBeLessThan(24);
   await expect(phoneSkeletons.first()).toHaveCSS('width', '16px');
   expect(await metrics(phoneSkeletons.first())).toEqual({line:'24px',bar:'11px',top:'7px'});
 });

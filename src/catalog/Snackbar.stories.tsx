@@ -20,7 +20,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 export const Types: Story = { render: args => <div style={{ display: 'grid', gap: 16 }}>{(['default', 'success', 'error'] as const).map((type, i) => <Snackbar {...args} key={type} type={type} text={['Ссылка скопирована', 'Сотрудник добавлен', 'Не удалось отправить данные'][i]} />)}</div> };
-export const Sizes: Story = { render: args => <div style={{ display: 'grid', gap: 16 }}><Snackbar {...args} size="small" /><Snackbar {...args} size="medium" /></div> };
+export const Sizes: Story = { render: args => <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16, justifyItems: 'start' }}><Snackbar {...args} size="small" /><Snackbar {...args} size="medium" /></div> };
 function Controlled({ action = false, close = false, ...args }: SnackbarProps & { action?: boolean; close?: boolean }) {
   const [open, setOpen] = useState(true);
   return <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16, justifyItems: 'start' }}>
@@ -38,7 +38,7 @@ export const LongAction: Story = { args: { direction: 'vertical', text: 'Отч�
 export const LongText: Story = { args: { type: 'error', direction: 'vertical', text: <>Не удалось выполнить действие. Попробуйте позже или обратитесь в техподдержку <Link href="mailto:support@fdoc.ru" color="inverse" typography="inherit">support@fdoc.ru</Link></> } };
 export const UnbrokenText: Story = { args: { text: 'ОченьДлинноеНазваниеДокументаБезПробелов'.repeat(5), onClose: () => {} } };
 export const CustomIcon: Story = { args: { icon: { name: 'info_circle' }, text: 'Начинаем подготовку отчета' } };
-export const States: Story = { render: args => <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24 }}>{(['small', 'medium'] as const).map(size => <div key={size} style={{ display: 'grid', gap: 16, maxWidth: '100%' }}><strong>{size}</strong>{(['default', 'success', 'error'] as const).map(type => <Snackbar {...args} key={type} size={size} type={type} text="Результат действия" />)}<Snackbar {...args} size={size} direction="vertical" text="Шаблон перемещен в корзину"><Button size="small" color="inverse-primary">Отменить</Button></Snackbar></div>)}</div> };
+export const States: Story = { render: args => <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24 }}>{(['small', 'medium'] as const).map(size => <div key={size} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16, minWidth: 0, maxWidth: '100%', justifyItems: 'start' }}><strong>{size}</strong>{(['default', 'success', 'error'] as const).map(type => <Snackbar {...args} key={type} size={size} type={type} text="Результат действия" />)}<Snackbar {...args} size={size} direction="vertical" text="Шаблон перемещен в корзину"><Button size="small" color="inverse-primary">Отменить</Button></Snackbar></div>)}</div> };
 function StackDemo({ label = 'Добавить уведомление', position = 'viewport' }: { label?: string; position?: 'container' | 'viewport' }) {
   const [items, setItems] = useState<SnackbarItem[]>([]);
   const next = useRef(0);
