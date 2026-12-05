@@ -81,7 +81,7 @@ export const LinearProps: Story = {
     max: 100,
   },
   render: (args) => (
-    <div style={{ width: 320 }}>
+    <div style={{ width: 320, maxWidth: '100%' }}>
       <ProgressIndicator {...args} />
     </div>
   ),
@@ -89,7 +89,7 @@ export const LinearProps: Story = {
 
 export const LinearModes: Story = {
   render: () => (
-    <div style={{ display: 'grid', width: 320, gap: 24 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', width: 320, maxWidth: '100%', gap: 24 }}>
       <ProgressIndicator type="linear" mode="determinate" value={60} />
       <ProgressIndicator type="linear" mode="indeterminate" />
     </div>

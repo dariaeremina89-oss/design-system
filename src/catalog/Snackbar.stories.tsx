@@ -23,7 +23,7 @@ export const Types: Story = { render: args => <div style={{ display: 'grid', gap
 export const Sizes: Story = { render: args => <div style={{ display: 'grid', gap: 16 }}><Snackbar {...args} size="small" /><Snackbar {...args} size="medium" /></div> };
 function Controlled({ action = false, close = false, ...args }: SnackbarProps & { action?: boolean; close?: boolean }) {
   const [open, setOpen] = useState(true);
-  return <div style={{ display: 'grid', gap: 16, justifyItems: 'start' }}>
+  return <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16, justifyItems: 'start' }}>
     <Button onClick={() => setOpen(true)}>Показать уведомление</Button>
     {open && <Snackbar {...args} onClose={close ? () => setOpen(false) : undefined}>
       {action && <Button size="small" color="inverse-primary" onClick={() => setOpen(false)}>Отменить</Button>}
