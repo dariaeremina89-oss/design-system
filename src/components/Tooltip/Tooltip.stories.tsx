@@ -7,4 +7,4 @@ const meta={title:'Components/Overlays/Tooltip',component:Tooltip,tags:['autodoc
 export default meta;type Story=StoryObj<typeof meta>;
 export const Default:Story={decorators:[Story=><div style={{padding:80}}><Story/></div>]};
 export const AtEdge:Story={args:{placement:'left',type:'area-max',content:'ОченьДлинноеНазваниеБезПробелов'.repeat(5)},decorators:[Story=><div style={{padding:8}}><Story/></div>]};
-export const Types:Story={render:args=><div style={{display:'flex',gap:24,padding:80}}>{(['string','area','area-max'] as const).map(type=><Tooltip {...args} type={type} key={type}><Button>{type}</Button></Tooltip>)}</div>};
+export const Types:Story={render:args=><div style={{display:'flex',flexWrap:'wrap',gap:24,padding:'min(80px, 8vw)',minWidth:0}}>{(['string','area','area-max'] as const).map(type=><Tooltip {...args} type={type} key={type}><Button>{type}</Button></Tooltip>)}</div>};

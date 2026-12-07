@@ -1,0 +1,32 @@
+# Design System working rules
+
+These rules apply to any contributor or AI assistant, independent of tooling.
+
+## Scope and authority
+- Audit implemented components, public subcomponents and shared foundations. Do not implement additional Figma components without request.
+- Figma defines visual design and token intent; Notion defines documented semantics and behavior; React source shows actual behavior. Storybook Docs and stories must match agreed requirements. Escalate conflicts instead of silently changing the specification.
+- This is a public repository. Never commit credentials, private design/documentation exports or sensitive screenshots.
+
+## Review before changes
+1. Identify component exports, stories (including src/catalog), Docs, styles, tests, dependencies and consumers.
+2. Consult authoritative design and behavior requirements when accessible. Record missing access as blocked, not passed.
+3. Establish baseline CI, browser behavior and relevant states. Separate migration changes from component corrections.
+4. In audit-only work, record findings without altering components or approved visual baselines.
+
+## Required checks for changes
+- API: public props, defaults, types, callbacks, controlled/uncontrolled behavior, ref and DOM semantics where applicable.
+- UI: Figma geometry, typography, slots, icons, colors, shadows and semantic tokens; actual pseudo-states as well as forced story states.
+- Variants: size, state, theme, content, loading/skeleton, error/empty and disabled as applicable.
+- Responsive: 320, 390, 768, 1280 px and breakpoint neighbors; narrow containers independently of viewport; long text and overflow.
+- Theming: light, dark, custom branding and brand-safe, including contrast.
+- Interaction: pointer, keyboard, focus, callbacks, cancellation/reset, async races and edge cases as applicable.
+- Accessibility: automated axe plus manual keyboard/focus/assistive technology checks where applicable; automated checks do not certify WCAG. Axe findings are advisory and must not block CI or publication. Use Storybook a11y.test: 'todo' to retain findings. Preserve approved design tokens and intentional contrast limitations, including custom branding. Record findings and distinguish intentional limitations from defects; do not suppress all accessibility checks. Functional keyboard and interaction regression assertions remain blocking.
+- Composition: reuse existing primitives, verify dependents and skeleton parity.
+- Docs: shared section order, accurate API and examples, Russian text uses е rather than ё, Storybook check descriptions reflect actual checks.
+- Tests: use existing Vitest and Playwright infrastructure; add requirement-specific regression tests; distinguish DOM assertions, pixel comparisons and Figma parity.
+- Never weaken assertions or replace snapshots merely to achieve green CI.
+
+## Reporting
+For each requirement record source, expected/actual, evidence, affected component/story, test mapping, severity and status: pass, fail, not checked, not applicable, blocked. State whether tests actually ran and on which commit. Update changelog for user-visible changes. Do not publish or merge unverified migration changes.
+
+See qa/baseline.md for initial findings.

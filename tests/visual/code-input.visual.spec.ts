@@ -101,3 +101,23 @@ test('CodeInput keeps typography fixed on mobile', async ({ page }) => {
   await page.goto('/iframe.html?id=components-inputs-codeinput--small&viewMode=story');
   await expect(page.getByTestId('code-input-cell-1')).toHaveCSS('font-size', '16px');
 });
+
+test('CodeInput keeps all phone cells and static affixes reachable inside a narrow scroll container', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('/iframe.html?id=components-inputs-codeinput--phone-figma-error&viewMode=story');
+  const row = page.getByTestId('code-input-row');
+  await expect(row).toBeVisible();
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await expect(row).toHaveCSS('overflow-x', 'auto');
+  expect(await row.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  await expect(page.getByTestId('code-input-cell-7')).toHaveCSS('width', '32px');
+  await page.getByTestId('code-input-cell-7').focus();
+  await expect(page.getByTestId('code-input-cell-7')).toBeFocused();
+  await row.evaluate(el => { el.scrollLeft = el.scrollWidth; });
+  const suffix = await page.getByTestId('code-input-phone-suffix').boundingBox();
+  const bounds = await row.boundingBox();
+  expect(suffix).not.toBeNull();
+  expect(bounds).not.toBeNull();
+  expect(suffix!.x + suffix!.width).toBeLessThanOrEqual(bounds!.x + bounds!.width + 1);
+});

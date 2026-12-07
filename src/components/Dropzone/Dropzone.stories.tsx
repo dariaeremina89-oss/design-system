@@ -59,3 +59,34 @@ export const CenterDisabled: Story = { args: { align: 'center', state: 'disabled
 export const CenterError: Story = { args: { align: 'center', state: 'error' } };
 export const CenterSuccess: Story = { args: { align: 'center', state: 'success' } };
 export const CenterSkeleton: Story = { args: { align: 'center', state: 'skeleton' } };
+
+export const SkeletonParity: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <div style={{ display: 'grid', gap: 16, width: '100%', minWidth: 0 }}>
+      {(['left', 'center'] as const).flatMap(align =>
+        Array.from({ length: 16 }, (_, mask) => {
+          const requirements = {
+            align,
+            showFormats: Boolean(mask & 1),
+            showMaxQuantity: Boolean(mask & 2),
+            showMaxFileSize: Boolean(mask & 4),
+            showMaxTotalSize: Boolean(mask & 8),
+          };
+          return (
+            <div key={align + mask} data-testid={`dropzone-parity-${align}-${mask}`}>
+              <Dropzone {...requirements} />
+              <Dropzone {...requirements} state="skeleton" />
+            </div>
+          );
+        }),
+      )}
+      {(['left', 'center'] as const).map(align => (
+        <div key={align} data-testid={`dropzone-parity-${align}-long`}>
+          <Dropzone align={align} formats=".doc, .docx, .xlsx, .pdf, .jpeg, .png, .tiff, .webp, .very-long-extension-without-spaces" showMaxQuantity showMaxTotalSize />
+          <Dropzone align={align} formats=".doc, .docx, .xlsx, .pdf, .jpeg, .png, .tiff, .webp, .very-long-extension-without-spaces" showMaxQuantity showMaxTotalSize state="skeleton" />
+        </div>
+      ))}
+    </div>
+  ),
+};

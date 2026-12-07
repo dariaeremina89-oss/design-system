@@ -65,11 +65,12 @@ function AdaptiveOverflowDemo(args: TabsProps) {
   const [width, setWidth] = useState(900);
 
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
       <label
         style={{
           display: 'flex',
           alignItems: 'center',
+          flexWrap: 'wrap',
           gap: 12,
           fontFamily: 'var(--font-family-sans)',
           fontSize: 14,
@@ -85,7 +86,7 @@ function AdaptiveOverflowDemo(args: TabsProps) {
           step="20"
           value={width}
           onChange={event => setWidth(Number(event.currentTarget.value))}
-          style={{ width: 240 }}
+          style={{ width: 240, maxWidth: '100%' }}
         />
       </label>
 
@@ -126,7 +127,7 @@ export const States: Story = {
           role="tablist"
           aria-label={selected ? 'Выбранные' : 'Невыбранные'}
           key={String(selected)}
-          style={{ display: 'flex' }}
+          style={{ display: 'flex', flexWrap: 'wrap', minWidth: 0 }}
         >
           {(['default', 'hover', 'focused', 'pressed', 'disabled', 'skeleton'] as const).map(state => (
             <Tab key={state} selected={selected} state={state}>

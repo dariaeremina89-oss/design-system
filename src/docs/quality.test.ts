@@ -25,7 +25,7 @@ function publicComponentExports(): string[] {
 
 describe('component quality documentation', () => {
   it('loads the shared descriptions used by component stories', () => {
-    const names = new Set(walk(join(root, 'src/components'))
+    const names = new Set(['src/components', 'src/catalog'].flatMap(dir => walk(join(root, dir)))
       .filter(path => path.endsWith('.stories.tsx'))
       .flatMap(path => [...readFileSync(path, 'utf8').matchAll(/componentDocs\('([^']+)'\)/g)]
         .map(match => match[1])));
@@ -55,7 +55,7 @@ describe('component quality documentation', () => {
   });
 
   it('keeps every component autodocs story documented with API and quality docs', () => {
-    const stories = walk(join(root, 'src/components'))
+    const stories = ['src/components', 'src/catalog'].flatMap(dir => walk(join(root, dir)))
       .filter(path => path.endsWith('.stories.tsx'));
 
     const failures: string[] = [];

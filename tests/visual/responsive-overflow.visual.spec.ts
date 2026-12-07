@@ -15,7 +15,7 @@ const SHARD_COUNT = 8;
 
 for (let shard = 0; shard < SHARD_COUNT; shard += 1) {
   test(`Storybook stories stay inside a 320px viewport [${shard + 1}/${SHARD_COUNT}]`, async ({ page, request }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(240_000);
     page.setDefaultNavigationTimeout(15_000);
     await page.setViewportSize({ width: 320, height: 900 });
 
@@ -37,6 +37,17 @@ for (let shard = 0; shard < SHARD_COUNT; shard += 1) {
         });
       } catch (error) {
         failures.push(`${story.id}: navigation failed (${error instanceof Error ? error.message : String(error)})`);
+        continue;
+      }
+
+      try {
+        await page.locator('#storybook-root > *').first().waitFor({ state: 'attached', timeout: 10_000 });
+        await page.evaluate(async () => {
+          await document.fonts.ready;
+          await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+        });
+      } catch (error) {
+        failures.push(`${story.id}: render readiness failed (${error instanceof Error ? error.message : String(error)})`);
         continue;
       }
 

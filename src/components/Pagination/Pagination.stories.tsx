@@ -13,4 +13,16 @@ export const OnePage:Story={args:{totalElements:7}};
 export const FewPages:Story={args:{totalElements:30}};
 export const LongNumbers:Story={args:{totalElements:99999990,page:999998,size:10},decorators:[Story=><div style={{width:280}}><Story/></div>]};
 export const Skeleton:Story={args:{isLoading:true}};
-export const States:Story={render:()=> <div style={{display:'grid',gap:16}}>{(['primary','secondary','base','inverse'] as const).map(color=><div key={color} style={{display:'flex',gap:16}}>{(['default','hover','focused','pressed','disabled','skeleton'] as const).map(state=><ButtonPagination key={state} color={color} state={state}>123</ButtonPagination>)}</div>)}</div>};
+export const States: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
+      {(['primary', 'secondary', 'base', 'inverse'] as const).map(color => (
+        <div key={color} style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
+          {(['default', 'hover', 'focused', 'pressed', 'disabled', 'skeleton'] as const).map(state => (
+            <ButtonPagination key={state} color={color} state={state}>123</ButtonPagination>
+          ))}
+        </div>
+      ))}
+    </div>
+  ),
+};

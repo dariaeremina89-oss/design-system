@@ -75,7 +75,7 @@ describe('component documentation structure', () => {
   }
 
   it('component descriptions are not authored as raw markdown inside stories', () => {
-    const files = storyFiles(join(process.cwd(), 'src/components'));
+    const files = ['src/components', 'src/catalog'].flatMap(dir => storyFiles(join(process.cwd(), dir)));
     const offenders = files.filter(path => {
       const source = readFileSync(path, 'utf8');
       return /description\s*:\s*\{\s*component\s*:\s*`/s.test(source)

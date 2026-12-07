@@ -30,6 +30,7 @@ const iconArgTypes: ArgTypes<IconProps> = {
 const iconGroup = (name: IconName) => {
   const prefix = name.split('/')[0];
   if (!name.includes('/')) return 'General';
+  if (prefix === 'chevron') return 'Chevron';
   if (prefix === 'flag_chevron') return 'Flag chevron';
   if (prefix === 'multicolor') return 'Multicolor';
   if (prefix === 'social') return 'Social';
@@ -39,7 +40,7 @@ const iconGroup = (name: IconName) => {
   return prefix;
 };
 
-const groupNames = ['General', 'Currency', 'Cursors', 'Filled', 'Flag chevron', 'Multicolor', 'Social'] as const;
+const groupNames = ['General', 'Currency', 'Cursors', 'Filled', 'Chevron', 'Flag chevron', 'Multicolor', 'Social'] as const;
 const iconsByGroup = Object.fromEntries(
   groupNames.map((group) => [group, iconNames.filter((name) => iconGroup(name) === group)]),
 ) as Record<(typeof groupNames)[number], IconName[]>;
@@ -74,3 +75,5 @@ export const Filled: Story = createIconStory('Filled');
 export const FlagChevron: Story = createIconStory('Flag chevron');
 export const Multicolor: Story = createIconStory('Multicolor');
 export const Social: Story = createIconStory('Social');
+
+export const Chevron: Story = createIconStory('Chevron');
