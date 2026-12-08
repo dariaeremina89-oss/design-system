@@ -227,3 +227,25 @@ describe('Button', () => {
     });
   });
 });
+
+describe('Button audit regressions', () => {
+  it.each(['small', 'medium', 'large', 'giant'] as const)('synchronizes both Badge sizes for %s without changing the label', size => {
+    render(<Button size={size} text="Действие" badgeLeft={<Badge size="giant">2</Badge>} badgeRight={<Badge size="smallest">9</Badge>} />);
+    expect(screen.getByRole('button', { name: 'Действие', exact: true })).toBeInTheDocument();
+    for (const slot of ['button-badge-left', 'button-badge-right']) {
+      expect(screen.getByTestId(slot).querySelector('[data-badge-size]')).toHaveAttribute('data-badge-size', size);
+      expect(screen.getByTestId(slot)).toHaveAttribute('aria-hidden', 'true');
+    }
+  });
+
+  it('blocks repeated activation key defaults while forwarding consumer keyboard events', () => {
+    const onKeyDown = vi.fn();
+    render(<Button text="Действие" onKeyDown={onKeyDown} />);
+    const button = screen.getByRole('button');
+    expect(fireEvent.keyDown(button, { key: 'Enter', repeat: false })).toBe(true);
+    expect(fireEvent.keyDown(button, { key: 'Enter', repeat: true })).toBe(false);
+    expect(fireEvent.keyDown(button, { key: ' ', repeat: true })).toBe(false);
+    expect(fireEvent.keyDown(button, { key: 'ArrowDown', repeat: true })).toBe(true);
+    expect(onKeyDown).toHaveBeenCalledTimes(4);
+  });
+});
