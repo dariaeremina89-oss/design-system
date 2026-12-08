@@ -257,3 +257,40 @@ describe('MultipleFileInput', () => {
     expect(onReorder).not.toHaveBeenCalled();
   });
 });
+
+describe('MultipleFileInput audit regressions', () => {
+  it('uses Center defaults consistently for the picker and Dropzone', () => {
+    const onAddFiles = vi.fn();
+    const onValidationError = vi.fn();
+    const { container } = render(<MultipleFileInput showButtons showDropzone dropzoneProps={{ align: 'center' }} onAddFiles={onAddFiles} onValidationError={onValidationError} />);
+    const pickers = container.querySelectorAll('input[type="file"]');
+    expect(pickers[0].getAttribute('accept')).toBe(pickers[1].getAttribute('accept'));
+    const pdf = new File(['x'], 'file.pdf', { type: 'application/pdf' });
+    for (const picker of pickers) fireEvent.change(picker, { target: { files: [pdf] } });
+    expect(onAddFiles).not.toHaveBeenCalled();
+    expect(onValidationError).toHaveBeenCalledTimes(2);
+    const docx = new File(['x'], 'file.docx');
+    for (const picker of pickers) fireEvent.change(picker, { target: { files: [docx] } });
+    expect(onAddFiles).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([{ disabled: true }, { state: 'disabled' as const }, { reorderDisabled: true }])('does not reorder into or across a locked row (%j)', locked => {
+    const onReorder = vi.fn();
+    render(<MultipleFileInput reorderable onReorder={onReorder} files={[
+      { id: 'a', fileName: 'A.pdf' },
+      { id: 'locked', fileName: 'Locked.pdf', ...locked },
+      { id: 'b', fileName: 'B.pdf' },
+    ]} />);
+    const handles = screen.getAllByTestId('file-row-reorder-handle');
+    fireEvent.keyDown(handles[0], { key: 'ArrowDown' });
+    fireEvent.keyDown(handles[2], { key: 'ArrowUp' });
+    fireEvent.keyDown(handles[1], { key: 'ArrowDown' });
+    expect(onReorder).not.toHaveBeenCalled();
+    fireEvent.pointerDown(handles[0], { pointerId: 1, clientX: 0, clientY: 0 });
+    expect(document.querySelector('.fdoc-file-row__pointer-preview')).toHaveAttribute('inert');
+    fireEvent.pointerMove(handles[0], { pointerId: 1, clientX: 0, clientY: Number.MAX_SAFE_INTEGER });
+    fireEvent.pointerUp(handles[0], { pointerId: 1, clientX: 0, clientY: Number.MAX_SAFE_INTEGER });
+    expect(onReorder).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('file-row-drop-indicator')).not.toBeInTheDocument();
+  });
+});

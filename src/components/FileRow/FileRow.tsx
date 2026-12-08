@@ -185,6 +185,7 @@ export function FileRow({
         pointerPreview.style.left = `${rect.left}px`;
         pointerPreview.style.top = `${rect.top}px`;
         pointerPreview.setAttribute('aria-hidden', 'true');
+        pointerPreview.setAttribute('inert', '');
         pointerPreview.removeAttribute('data-testid');
         pointerPreview.removeAttribute('data-file-row-dragging');
         pointerPreview.querySelectorAll('[data-testid]').forEach(node => node.removeAttribute('data-testid'));
@@ -239,7 +240,7 @@ export function FileRow({
         onReorderPointerEnd?.(event);
       }}
       onKeyDown={event => {
-        if ((event.key === 'ArrowUp' || event.key === 'ArrowDown') && !reorderDisabled) {
+        if ((event.key === 'ArrowUp' || event.key === 'ArrowDown') && !disabled && !reorderDisabled) {
           event.preventDefault();
           onReorderKey?.(event.key === 'ArrowUp' ? 'up' : 'down');
         }

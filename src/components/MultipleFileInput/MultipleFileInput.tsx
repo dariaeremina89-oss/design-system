@@ -85,7 +85,7 @@ export function MultipleFileInput({
     updateDropSlot(null);
   };
 
-  const defaultValidation = showDropzone ? FILE_UPLOAD_DEFAULTS.left : undefined;
+  const defaultValidation = showDropzone ? FILE_UPLOAD_DEFAULTS[dropzoneProps?.align ?? 'left'] : undefined;
   const effectiveValidation: MultipleFileInputValidation = {
     formats: validation?.formats ?? dropzoneProps?.formats ?? defaultValidation?.formats,
     maxQuantity: validation?.maxQuantity ?? dropzoneProps?.maxQuantity ?? defaultValidation?.maxQuantity,
@@ -125,7 +125,21 @@ export function MultipleFileInput({
   };
 
   const isRowReorderable = (index: number) =>
-    index >= 0 && index < files.length && (reorderable || files[index]?.reorderable === true);
+    index >= 0 && index < files.length
+    && (reorderable || files[index]?.reorderable === true)
+    && !files[index].reorderDisabled
+    && !files[index].disabled
+    && files[index].state !== 'disabled'
+    && files[index].state !== 'skeleton';
+
+  // Do not cross locked rows: parent splice must preserve their positions.
+  const reorderBounds = (index: number) => {
+    let first = index;
+    let last = index;
+    while (isRowReorderable(first - 1)) first--;
+    while (isRowReorderable(last + 1)) last++;
+    return { first, last };
+  };
 
   const reorderFrom = (fromIndex: number, toIndex: number) => {
     if (
@@ -133,18 +147,20 @@ export function MultipleFileInput({
       toIndex < 0 ||
       toIndex >= files.length ||
       !isRowReorderable(fromIndex) ||
-      !isRowReorderable(toIndex)
+      !isRowReorderable(toIndex) ||
+      toIndex < reorderBounds(fromIndex).first ||
+      toIndex > reorderBounds(fromIndex).last
     ) return;
     onReorder?.(fromIndex, toIndex);
   };
 
-  const getClientDropSlot = (clientY: number) => {
+  const getClientDropSlot = (clientY: number, fromIndex: number) => {
     const items = listRef.current?.querySelectorAll<HTMLElement>('.fdoc-multiple-file-input__item');
     if (!items) return null;
 
-    const reorderableIndexes = files
-      .map((_, index) => index)
-      .filter(index => isRowReorderable(index));
+    if (!isRowReorderable(fromIndex)) return null;
+    const { first, last } = reorderBounds(fromIndex);
+    const reorderableIndexes = Array.from({ length: last - first + 1 }, (_, offset) => first + offset);
 
     if (!reorderableIndexes.length) return null;
 
@@ -271,18 +287,18 @@ export function MultipleFileInput({
                         reorderable={rowReorderable}
                         onReorderPointerStart={event => {
                           file.onReorderPointerStart?.(event);
-                          if (!rowReorderable || file.reorderDisabled) return;
+                          if (!isRowReorderable(index)) return;
                           updateDragIndex(index);
                           updateDropSlot(null);
                         }}
                         onReorderPointerMove={event => {
                           file.onReorderPointerMove?.(event);
                           if (!rowReorderable || file.reorderDisabled) return;
-                          updateDropSlot(getClientDropSlot(event.clientY));
+                          updateDropSlot(getClientDropSlot(event.clientY, index));
                         }}
                         onReorderPointerEnd={event => {
                           file.onReorderPointerEnd?.(event);
-                          if (!rowReorderable || file.reorderDisabled) {
+                          if (!isRowReorderable(index)) {
                             updateDragIndex(null);
                             updateDropSlot(null);
                             return;
