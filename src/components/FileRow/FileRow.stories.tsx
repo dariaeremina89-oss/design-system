@@ -369,5 +369,22 @@ export const LongAdditionalText: Story = {
   args: { reorderable: true, fileName: 'Очень длинное название файла.pdf', additionalContent: 'Очень длинный дополнительный текст без ограничения длины', weight: undefined },
 };
 export const RawDisabledActions: Story = {
-  args: { disabled: true, additionalContent: <><Badge size="medium" state="disabled">Шаблон</Badge><ButtonIcon aria-label="Дополнительно" icon="more-vertical" size="xsmall" /></>, trailingAction: <ButtonIcon aria-label="Действие" icon="more-vertical" size="xsmall" /> },
+  args: { disabled: true },
+  render: args => {
+    const disabled = args.disabled || args.state === 'disabled';
+    // Apply the disabled appearance without disabling the buttons themselves:
+    // this example exercises FileRow's lock on ordinary JSX actions.
+    const className = `fdoc-file-row__button-icon${disabled ? ' fdoc-button-icon--disabled' : ''}`;
+    const actionProps = { size: 'xsmall', iconSize: 24, color: 'neutral', className } as const;
+    return (
+      <FileRow
+        {...args}
+        additionalContent={<>
+          <Badge size="medium" state={disabled ? 'disabled' : 'default'}>Шаблон</Badge>
+          <ButtonIcon {...actionProps} aria-label="Дополнительно" icon="info_circle" />
+        </>}
+        trailingAction={<ButtonIcon {...actionProps} aria-label="Действие" icon="more-vertical" />}
+      />
+    );
+  },
 };
