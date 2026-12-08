@@ -35,13 +35,16 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
 
       - name: Run tests
         run: npm test
+
+      - name: Run Storybook interaction tests
+        run: npm run test:stories
 
       - name: Typecheck
         run: npx tsc -b
