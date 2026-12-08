@@ -143,13 +143,13 @@ export function FileItemLayout({
           {(hasAdditional || hasTrailing) && (
             <span className={`fdoc-file-item__right ${additionalIsText ? 'fdoc-file-item__right--text' : ''} ${additionalIsComponent ? 'fdoc-file-item__right--component' : ''}`}>
               {hasAdditional && (
-                <span className={`fdoc-file-item__additional ${additionalIsText ? 'fdoc-file-item__additional--text' : 'fdoc-file-item__additional--component'}`} data-file-item-slot="additional">
+                <span className={`fdoc-file-item__additional ${additionalIsText ? 'fdoc-file-item__additional--text' : 'fdoc-file-item__additional--component'}`} data-file-item-slot="additional" inert={disabled && additionalIsComponent && typeof additionalContent !== 'function' ? true : undefined}>
                   {additionalIsText
-                    ? <span className="fdoc-file-item__additional-text">{resolvedAdditional}</span>
+                    ? <span className="fdoc-file-item__additional-text" title={String(resolvedAdditional)}>{resolvedAdditional}</span>
                     : resolvedAdditional}
                 </span>
               )}
-              {hasTrailing && <span className="fdoc-file-item__trailing" data-file-item-slot="trailing">{resolvedTrailing}</span>}
+              {hasTrailing && <span className="fdoc-file-item__trailing" data-file-item-slot="trailing" inert={disabled && typeof trailingAction !== 'function' ? true : undefined}>{resolvedTrailing}</span>}
             </span>
           )}
         </div>

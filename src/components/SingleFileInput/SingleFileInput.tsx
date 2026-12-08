@@ -125,7 +125,7 @@ export function SingleFileInput({
         fileName={fileName}
         weight={weight}
         additionalContent={fileProps?.additionalContent}
-        trailingAction={trailingAction}
+        trailingAction={fileProps?.trailingAction === undefined ? () => trailingAction : fileProps.trailingAction}
         message={message}
         leading={fileProps?.leading}
         leadingIcon={fileProps?.leadingIcon ?? 'doc-paper'}

@@ -240,3 +240,16 @@ describe('FileRow', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });
+
+  describe('FileRow audit regressions', () => {
+    it('blocks interaction with raw custom actions in Disabled while retaining information', () => {
+      const { rerender } = render(<FileRow disabled fileName="Договор.pdf" additionalContent={<button>Дополнительно</button>} trailingAction={<button>Действие</button>} />);
+      const row = screen.getByTestId('file-row');
+      expect(row.querySelector('[data-file-item-slot="additional"]')).toHaveAttribute('inert');
+      expect(row.querySelector('[data-file-item-slot="trailing"]')).toHaveAttribute('inert');
+      expect(screen.getByText('Договор.pdf')).toBeVisible();
+      rerender(<FileRow fileName="Договор.pdf" additionalContent={<button>Дополнительно</button>} trailingAction={<button>Действие</button>} />);
+      expect(row.querySelector('[data-file-item-slot="additional"]')).not.toHaveAttribute('inert');
+      expect(row.querySelector('[data-file-item-slot="trailing"]')).not.toHaveAttribute('inert');
+    });
+  });
