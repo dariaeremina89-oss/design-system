@@ -67,6 +67,7 @@ export function Dropzone({
 }: DropzoneProps) {
   const input = useRef<HTMLInputElement>(null);
   const [drag, setDrag] = useState(false);
+  const dragDepth = useRef(0);
   const [hovered, setHovered] = useState(false);
   const [pressed, setPressed] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -122,6 +123,7 @@ export function Dropzone({
   const drop = (event: DragEvent) => {
     if (!isFileDrag(event)) return;
     event.preventDefault();
+    dragDepth.current = 0;
     setDrag(false);
     emit(event.dataTransfer.files);
   };
@@ -164,7 +166,7 @@ export function Dropzone({
           </Button>
           <div className="fdoc-dropzone__center-content">
             <strong>{title}</strong>
-            {!disabled && (
+            {(
               <Requirements
                 align={align}
                 formats={effectiveFormats}
@@ -226,12 +228,22 @@ export function Dropzone({
         if (event.target === input.current) return;
         openPicker();
       }}
+      onDragEnter={event => {
+        if (disabled || !isFileDrag(event)) return;
+        event.preventDefault();
+        dragDepth.current++;
+        setDrag(true);
+      }}
       onDragOver={event => {
         if (!isFileDrag(event)) return;
         event.preventDefault();
         if (!disabled) setDrag(true);
       }}
-      onDragLeave={() => setDrag(false)}
+      onDragLeave={event => {
+        dragDepth.current = Math.max(0, dragDepth.current - 1);
+        if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return;
+        if (dragDepth.current === 0) setDrag(false);
+      }}
       onDrop={drop}
       data-testid="dropzone"
       aria-disabled={disabled}
@@ -241,6 +253,7 @@ export function Dropzone({
         ref={input}
         className="fdoc-dropzone__input"
         type="file"
+        tabIndex={-1}
         accept={inputAccept}
         multiple={multiple}
         disabled={disabled}
@@ -267,6 +280,7 @@ function Requirements(props: {
   showMaxFileSize: boolean;
   showMaxTotalSize: boolean;
 }) {
+  if (!props.showFormats && !props.showMaxQuantity && !props.showMaxFileSize && !props.showMaxTotalSize) return null;
   return (
     <div className="fdoc-dropzone__requirements">
       {props.showFormats && <span>Допустимые форматы: {props.formats}</span>}

@@ -120,7 +120,8 @@ describe('SingleFileInput', () => {
     render(<SingleFileInput type="disabled" validationMessage="Ошибка файла" />);
     expect(screen.getByText('Загрузка файлов недоступна')).toBeInTheDocument();
     expect(screen.getByText('Ошибка файла')).toBeInTheDocument();
-    expect(document.querySelector('[data-icon="filled/exclamation_circle_filled"]')).toBeInTheDocument();
+    expect(document.querySelector('[data-icon="doc-paper"]')).toBeInTheDocument();
+    expect(document.querySelector('[data-icon="filled/exclamation_circle_filled"]')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Загрузить' })).not.toBeInTheDocument();
   });
 
@@ -133,5 +134,31 @@ describe('SingleFileInput', () => {
     render(<SingleFileInput type="skeleton" />);
     expect(screen.getByTestId('single-file-input-skeleton')).toBeInTheDocument();
     expect(screen.queryByText('Выберите файл')).not.toBeInTheDocument();
+  });
+});
+
+describe('SingleFileInput validation regressions', () => {
+  it('rejects invalid format or size and accepts a valid subsequent selection', () => {
+    const onFileChange = vi.fn();
+    const onValidationError = vi.fn();
+    const { container } = render(<SingleFileInput accept=".pdf" maxFileSize="2 Б" onFileChange={onFileChange} onValidationError={onValidationError} />);
+    const input = container.querySelector('input[type=file]')!;
+    fireEvent.change(input, { target: { files: [new File(['x'], 'file.exe')] } });
+    expect(onFileChange).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent('Недопустимый формат файла');
+    expect(input).toHaveAttribute('aria-describedby', screen.getByRole('alert').id);
+    fireEvent.change(input, { target: { files: [new File(['xxx'], 'file.pdf')] } });
+    expect(screen.getByRole('alert')).toHaveTextContent('Превышен максимальный размер файла');
+    expect(onValidationError).toHaveBeenCalledTimes(2);
+    const valid = new File(['x'], 'file.pdf');
+    fireEvent.change(input, { target: { files: [valid] } });
+    expect(onFileChange).toHaveBeenCalledWith(valid);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+  it('rejects synthetic selection while disabled', () => {
+    const onFileChange = vi.fn();
+    const { container } = render(<SingleFileInput type="disabled" onFileChange={onFileChange} />);
+    fireEvent.change(container.querySelector('input[type=file]')!, { target: { files: [new File(['x'], 'file.pdf')] } });
+    expect(onFileChange).not.toHaveBeenCalled();
   });
 });
