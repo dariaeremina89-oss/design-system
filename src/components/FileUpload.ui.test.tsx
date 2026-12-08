@@ -108,7 +108,8 @@ describe('File upload visual contract', () => {
     expectRuleValue('.fdoc-dropzone--error strong', 'color', 'var(--text-error-secondary)');
     expectRuleValue('.fdoc-dropzone--disabled', '--fdoc-dropzone-border-color', 'var(--border-base-default-disabled)');
     expectRuleValue('.fdoc-dropzone--disabled .fdoc-dropzone__icon', 'color', 'var(--icon-base-default-light-disabled)');
-    expectRuleValue('.fdoc-dropzone--center.fdoc-dropzone--disabled', 'min-height', '116px');
+    expectRuleValue('.fdoc-dropzone--center', 'min-height', '');
+    expectRuleValue('.fdoc-dropzone--disabled .fdoc-dropzone__requirements', 'color', 'var(--text-base-secondary-disabled)');
     expectRuleValue('.fdoc-dropzone-skeleton', 'height', '');
     expectRuleValue('.fdoc-dropzone-skeleton', 'position', 'relative');
     expectRuleValue('.fdoc-dropzone-skeleton__layout', 'visibility', 'hidden');

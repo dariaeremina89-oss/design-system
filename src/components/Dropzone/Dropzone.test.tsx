@@ -191,3 +191,31 @@ describe('Dropzone', () => {
     expect(skeleton.querySelector('input[type=file]')).toBeNull();
   });
 });
+
+describe('Dropzone requirements and drag boundaries', () => {
+  it('keeps Center requirements visible in Disabled but removes Left requirements', () => {
+    const { rerender } = render(<Dropzone align="center" state="disabled" showMaxQuantity showMaxTotalSize />);
+    expect(screen.getByText(/Допустимые форматы/)).toBeVisible();
+    expect(screen.getByText(/Максимальное количество/)).toBeVisible();
+    expect(screen.getByText(/Максимальный общий размер/)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Выбрать файл' })).toBeDisabled();
+    rerender(<Dropzone align="left" state="disabled" showMaxQuantity showMaxTotalSize />);
+    expect(screen.queryByText(/Допустимые форматы/)).not.toBeInTheDocument();
+  });
+  it('omits empty requirements without retaining their layout gap', () => {
+    const { container } = render(<Dropzone align="center" showFormats={false} showMaxQuantity={false} showMaxFileSize={false} showMaxTotalSize={false} />);
+    expect(container.querySelector('.fdoc-dropzone__requirements')).toBeNull();
+  });
+  it('maintains drag-over while traversing descendants and clears it on exit', () => {
+    render(<Dropzone />);
+    const root = screen.getByTestId('dropzone');
+    const child = screen.getByText(/Перетащите файлы/);
+    const dataTransfer = { types: ['Files'], files: [] };
+    fireEvent.dragEnter(root, { dataTransfer });
+    fireEvent.dragEnter(child, { dataTransfer });
+    fireEvent.dragLeave(root, { dataTransfer });
+    expect(root).toHaveClass('fdoc-dropzone--drag-over');
+    fireEvent.dragLeave(child, { dataTransfer });
+    expect(root).toHaveClass('fdoc-dropzone--default');
+  });
+});

@@ -75,13 +75,14 @@
 }
 
 .fdoc-dropzone--center {
-  min-height: 152px;
   align-items: center;
   justify-content: center;
   flex-direction: column;
   gap: var(--space-16);
   padding: var(--space-24) var(--space-16) var(--space-16);
   text-align: center;
+  overflow-wrap: anywhere;
+  word-break: normal;
 }
 
 .fdoc-dropzone__center {
@@ -148,8 +149,8 @@
   color: var(--icon-base-default-light-disabled);
 }
 
-.fdoc-dropzone--center.fdoc-dropzone--disabled {
-  min-height: 116px;
+.fdoc-dropzone--disabled .fdoc-dropzone__requirements {
+  color: var(--text-base-secondary-disabled);
 }
 
 .fdoc-dropzone-skeleton {

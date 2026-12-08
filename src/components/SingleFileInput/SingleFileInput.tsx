@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent, type HTMLAttributes, type ReactNode } from 'react';
+import { useId, useRef, useState, type ChangeEvent, type HTMLAttributes, type ReactNode } from 'react';
 import { Button } from '../Button/Button';
 import { ButtonIcon } from '../ButtonIcon/ButtonIcon';
 import {
@@ -9,6 +9,7 @@ import {
 import { Icon, type IconName } from '../Icon/Icon';
 import { Skeleton } from '../Skeleton/Skeleton';
 import { Tooltip } from '../Tooltip/Tooltip';
+import { validateFileSelection, type FileUploadValidationIssue } from '../fileUploadValidation';
 import './SingleFileInput.css';
 
 export type SingleFileInputType = 'default' | 'disabled' | 'skeleton';
@@ -37,6 +38,8 @@ export interface SingleFileInputProps extends Omit<HTMLAttributes<HTMLDivElement
   /** Ошибка валидации. Наличие сообщения включает Error-оформление. */
   validationMessage?: ReactNode;
   accept?: string;
+  maxFileSize?: string;
+  onValidationError?: (issues: FileUploadValidationIssue[]) => void;
   buttonText?: string;
   placeholder?: string;
   /** Контролируемый выбранный файл. Без prop компонент хранит выбранный File сам. */
@@ -57,6 +60,8 @@ export function SingleFileInput({
   size = 'desktop',
   validationMessage,
   accept,
+  maxFileSize,
+  onValidationError,
   buttonText = 'Загрузить',
   placeholder = 'Выберите файл',
   file,
@@ -65,6 +70,8 @@ export function SingleFileInput({
   className = '',
   ...props
 }: SingleFileInputProps) {
+  const errorId = useId();
+  const [localError, setLocalError] = useState<string | undefined>();
   const [internalFile, setInternalFile] = useState<File | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const controlled = file !== undefined;
@@ -75,7 +82,8 @@ export function SingleFileInput({
   }
 
   const disabled = type === 'disabled';
-  const invalid = validationMessage !== undefined && validationMessage !== null && validationMessage !== false && validationMessage !== '';
+  const effectiveMessage = validationMessage ?? localError;
+  const invalid = effectiveMessage !== undefined && effectiveMessage !== null && effectiveMessage !== false && effectiveMessage !== '';
   const hasFilledState = selectedFile !== null || !!fileProps?.fileName;
 
   if (hasFilledState) {
@@ -133,9 +141,17 @@ export function SingleFileInput({
 
   const change = (event: ChangeEvent<HTMLInputElement>) => {
     const nextFile = event.target.files?.[0] ?? null;
+    event.currentTarget.value = '';
+    if (disabled || !nextFile) return;
+    const issues = validateFileSelection([nextFile], { formats: accept, maxFileSize, multiple: false });
+    if (issues.length) {
+      setLocalError(issues.some(issue => issue.reason === 'format') ? 'Недопустимый формат файла' : 'Превышен максимальный размер файла');
+      onValidationError?.(issues);
+      return;
+    }
+    setLocalError(undefined);
     if (!controlled) setInternalFile(nextFile);
     onFileChange?.(nextFile);
-    event.currentTarget.value = '';
   };
 
   const openPicker = () => {
@@ -154,24 +170,28 @@ export function SingleFileInput({
         className="fdoc-single-file-input__input"
         type="file"
         accept={accept}
+        tabIndex={-1}
+        aria-label={placeholder}
+        aria-describedby={invalid ? errorId : undefined}
+        aria-invalid={invalid || undefined}
         disabled={disabled}
         onChange={change}
       />
 
       <span className="fdoc-single-file-input__icon">
-        <Icon name={invalid ? 'filled/exclamation_circle_filled' : 'doc-paper'} size={24} />
+        <Icon name={invalid && !disabled ? 'filled/exclamation_circle_filled' : 'doc-paper'} size={24} />
       </span>
       <span className="fdoc-single-file-input__content">
         <span className="fdoc-single-file-input__label">{disabled ? 'Загрузка файлов недоступна' : placeholder}</span>
-        {invalid && <span className="fdoc-single-file-input__validation-message">{validationMessage}</span>}
+        {invalid && <span id={errorId} className="fdoc-single-file-input__validation-message" role="alert">{effectiveMessage}</span>}
       </span>
       {!disabled && (
         <span className="fdoc-single-file-input__pick">
           <span className="fdoc-single-file-input__pick-desktop">
-            <Button size="small" color="primary" onClick={openPicker}>{buttonText}</Button>
+            <Button size="small" color="primary" aria-describedby={invalid ? errorId : undefined} onClick={openPicker}>{buttonText}</Button>
           </span>
           <span className="fdoc-single-file-input__pick-mobile">
-            <ButtonIcon aria-label={buttonText} icon="plus" size="small" color="primary" onClick={openPicker} />
+            <ButtonIcon aria-label={buttonText} aria-describedby={invalid ? errorId : undefined} icon="plus" size="small" color="primary" onClick={openPicker} />
           </span>
         </span>
       )}
