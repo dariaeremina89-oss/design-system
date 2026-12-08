@@ -14,6 +14,31 @@ test('FileRow contains long additional text and preserves actions at 320px', asy
   await expect(row.getByRole('button', { name: /Удалить файл/ })).toHaveCSS('width', '24px');
 });
 
+test('FileRow demo uses distinct neutral 24px actions and follows the Disabled control', async ({ page }) => {
+  for (const disabled of [false, true]) {
+    await page.goto(`/iframe.html?id=components-elements-filerow--raw-disabled-actions&viewMode=story&args=disabled:!${disabled}`);
+    const row = page.getByTestId('file-row');
+    const badge = row.getByText('Шаблон', { exact: true });
+    await expect(badge).toBeVisible();
+    expect(await row.getAttribute('aria-disabled')).toBe(disabled ? 'true' : null);
+    expect(await badge.evaluate(el => el.closest('.fdoc-badge')!.classList.contains('fdoc-badge--disabled'))).toBe(disabled);
+
+    for (const [slot, icon] of [['additional', 'info_circle'], ['trailing', 'more-vertical']]) {
+      const button = row.locator(`[data-file-item-slot="${slot}"] button`);
+      await expect(button).toHaveCSS('width', '24px');
+      await expect(button).toHaveCSS('height', '24px');
+      await expect(button).toHaveCSS('padding', '0px');
+      await expect(button).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(button.locator(`[data-icon="${icon}"]`)).toHaveCSS('width', '24px');
+      expect(await button.evaluate(el => ({
+        inert: Boolean(el.closest('[inert]')),
+        nativeDisabled: (el as HTMLButtonElement).disabled,
+        disabledLook: el.classList.contains('fdoc-button-icon--disabled'),
+      }))).toEqual({ inert: disabled, nativeDisabled: false, disabledLook: disabled });
+    }
+  }
+});
+
 for (const [story, testId] of [
   ['components-elements-filerow--raw-disabled-actions', 'file-row'],
   ['components-inputs-singlefileinput--filled-disabled-with-badge', 'single-file-input'],

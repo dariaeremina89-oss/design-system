@@ -144,12 +144,25 @@ export const MobileSkeleton: Story = { args: { type: 'skeleton', size: 'mobile' 
 export const FileValidation: Story = { args: { accept: '.pdf', maxFileSize: '1 МБ' } };
 
 export const FilledDisabledWithBadge: Story = {
-  args: {
-    type: 'disabled',
-    fileProps: {
-      fileName: 'Договор.pdf',
-      additionalContent: <><Badge size="medium" state="disabled">Шаблон</Badge><ButtonIcon aria-label="Дополнительно" icon="more-vertical" size="xsmall" /></>,
-      trailingAction: <ButtonIcon aria-label="Действие" icon="more-vertical" size="xsmall" />,
-    },
+  args: { type: 'disabled', fileProps: { fileName: 'Договор.pdf' } },
+  render: args => {
+    const disabled = args.type === 'disabled' || args.fileProps?.disabled;
+    const actionProps = {
+      size: 'xsmall',
+      iconSize: 24,
+      color: 'neutral',
+      style: { padding: 0 },
+      className: disabled ? 'fdoc-button-icon--disabled' : undefined,
+    } as const;
+    return (
+      <SingleFileInput {...args} fileProps={{
+        ...args.fileProps,
+        additionalContent: <>
+          <Badge size="medium" state={disabled ? 'disabled' : 'default'}>Шаблон</Badge>
+          <ButtonIcon {...actionProps} aria-label="Дополнительно" icon="info_circle" />
+        </>,
+        trailingAction: <ButtonIcon {...actionProps} aria-label="Действие" icon="more-vertical" />,
+      }} />
+    );
   },
 };
