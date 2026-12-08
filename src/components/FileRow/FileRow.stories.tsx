@@ -369,5 +369,5 @@ export const LongAdditionalText: Story = {
   args: { reorderable: true, fileName: 'Очень длинное название файла.pdf', additionalContent: 'Очень длинный дополнительный текст без ограничения длины', weight: undefined },
 };
 export const RawDisabledActions: Story = {
-  args: { disabled: true, additionalContent: <Button size="small">Дополнительно</Button>, trailingAction: <ButtonIcon aria-label="Действие" icon="more-vertical" size="xsmall" /> },
+  args: { disabled: true, additionalContent: <><Badge size="medium" state="disabled">Шаблон</Badge><ButtonIcon aria-label="Дополнительно" icon="more-vertical" size="xsmall" /></>, trailingAction: <ButtonIcon aria-label="Действие" icon="more-vertical" size="xsmall" /> },
 };

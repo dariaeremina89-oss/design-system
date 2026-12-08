@@ -5,6 +5,7 @@ import {
   useState,
   type HTMLAttributes,
   type ReactNode,
+  type SyntheticEvent,
 } from 'react';
 import { Icon, type IconName } from '../Icon/Icon';
 import { ProgressIndicator } from '../ProgressIndicator/ProgressIndicator';
@@ -40,6 +41,60 @@ export interface FileItemLayoutProps extends Omit<HTMLAttributes<HTMLDivElement>
 
 export function resolveFileItemSlot(slot: FileItemSlot | undefined, disabled: boolean) {
   return typeof slot === 'function' ? slot({ disabled }) : slot;
+}
+
+const additionalActionSelector = [
+  'a[href]', 'area[href]', 'button', 'input', 'select', 'textarea', 'summary',
+  'audio[controls]', 'video[controls]', '[tabindex]', '[contenteditable]:not([contenteditable="false"])',
+  '[role~="button"]', '[role~="link"]', '[role~="checkbox"]', '[role~="radio"]',
+  '[role~="switch"]', '[role~="menuitem"]', '[role~="menuitemcheckbox"]',
+  '[role~="menuitemradio"]', '[role~="tab"]', '[role~="option"]',
+].join(',');
+
+function useDisabledAdditionalActions(disabled: boolean) {
+  const ref = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    const slot = ref.current;
+    if (!disabled || !slot) return;
+    const managed = new Set<Element>();
+
+    const sync = () => {
+      const actions = new Set(slot.querySelectorAll(additionalActionSelector));
+      for (const action of managed) {
+        if (!actions.has(action)) {
+          action.removeAttribute('inert');
+          managed.delete(action);
+        }
+      }
+      for (const action of actions) {
+        if (!action.hasAttribute('inert')) {
+          action.setAttribute('inert', '');
+          managed.add(action);
+        }
+      }
+    };
+
+    // Only actions are inert. Badges and other static siblings must stay readable.
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(slot, {
+      subtree: true, childList: true, attributes: true,
+      attributeFilter: ['href', 'controls', 'tabindex', 'contenteditable', 'role', 'inert'],
+    });
+    return () => {
+      observer.disconnect();
+      for (const action of managed) action.removeAttribute('inert');
+    };
+  }, [disabled]);
+
+  return ref;
+}
+
+function blockDisabledAction(event: SyntheticEvent) {
+  // A custom element may use handlers without being focusable or exposing a role.
+  event.preventDefault();
+  event.stopPropagation();
 }
 
 function FileName({ fileName }: { fileName: string }) {
@@ -119,6 +174,9 @@ export function FileItemLayout({
   const hasTrailing = resolvedTrailing !== null && resolvedTrailing !== undefined && resolvedTrailing !== false;
   const additionalIsText = typeof resolvedAdditional === 'string' || typeof resolvedAdditional === 'number';
   const additionalIsComponent = hasAdditional && !additionalIsText;
+  const blockRawAdditional = disabled && additionalIsComponent && typeof additionalContent !== 'function';
+  const additionalRef = useDisabledAdditionalActions(blockRawAdditional);
+  const guardAdditional = blockRawAdditional ? blockDisabledAction : undefined;
   const describedBy = [props['aria-describedby'], message ? messageId : undefined].filter(Boolean).join(' ') || undefined;
 
   return (
@@ -143,7 +201,18 @@ export function FileItemLayout({
           {(hasAdditional || hasTrailing) && (
             <span className={`fdoc-file-item__right ${additionalIsText ? 'fdoc-file-item__right--text' : ''} ${additionalIsComponent ? 'fdoc-file-item__right--component' : ''}`}>
               {hasAdditional && (
-                <span className={`fdoc-file-item__additional ${additionalIsText ? 'fdoc-file-item__additional--text' : 'fdoc-file-item__additional--component'}`} data-file-item-slot="additional" inert={disabled && additionalIsComponent && typeof additionalContent !== 'function' ? true : undefined}>
+                <span
+                  ref={additionalRef}
+                  className={`fdoc-file-item__additional ${additionalIsText ? 'fdoc-file-item__additional--text' : 'fdoc-file-item__additional--component'}`}
+                  data-file-item-slot="additional"
+                  onClickCapture={guardAdditional}
+                  onAuxClickCapture={guardAdditional}
+                  onDoubleClickCapture={guardAdditional}
+                  onPointerDownCapture={guardAdditional}
+                  onPointerUpCapture={guardAdditional}
+                  onKeyDownCapture={guardAdditional}
+                  onKeyUpCapture={guardAdditional}
+                >
                   {additionalIsText
                     ? <span className="fdoc-file-item__additional-text" title={String(resolvedAdditional)}>{resolvedAdditional}</span>
                     : resolvedAdditional}

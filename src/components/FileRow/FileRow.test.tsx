@@ -242,14 +242,24 @@ describe('FileRow', () => {
 });
 
   describe('FileRow audit regressions', () => {
-    it('blocks interaction with raw custom actions in Disabled while retaining information', () => {
-      const { rerender } = render(<FileRow disabled fileName="Договор.pdf" additionalContent={<button>Дополнительно</button>} trailingAction={<button>Действие</button>} />);
+    it('disables raw Additional actions without hiding neighboring content', () => {
+      const onAdditional = vi.fn();
+      const additional = <><Badge size="medium">Шаблон</Badge><button data-testid="extra-action" onClick={onAdditional}>Дополнительно</button><span onClick={onAdditional}>Кастомное действие</span></>;
+      const trailing = <button>Действие</button>;
+      const { rerender } = render(<FileRow disabled fileName="Договор.pdf" additionalContent={additional} trailingAction={trailing} />);
       const row = screen.getByTestId('file-row');
-      expect(row.querySelector('[data-file-item-slot="additional"]')).toHaveAttribute('inert');
+      expect(screen.getByText('Шаблон').closest('[inert]')).toBeNull();
+      expect(screen.getByTestId('extra-action')).toHaveAttribute('inert');
       expect(row.querySelector('[data-file-item-slot="trailing"]')).toHaveAttribute('inert');
+      fireEvent.click(screen.getByTestId('extra-action'));
+      fireEvent.click(screen.getByText('Кастомное действие'));
+      expect(onAdditional).not.toHaveBeenCalled();
       expect(screen.getByText('Договор.pdf')).toBeVisible();
-      rerender(<FileRow fileName="Договор.pdf" additionalContent={<button>Дополнительно</button>} trailingAction={<button>Действие</button>} />);
-      expect(row.querySelector('[data-file-item-slot="additional"]')).not.toHaveAttribute('inert');
+
+      rerender(<FileRow fileName="Договор.pdf" additionalContent={additional} trailingAction={trailing} />);
+      expect(screen.getByTestId('extra-action')).not.toHaveAttribute('inert');
       expect(row.querySelector('[data-file-item-slot="trailing"]')).not.toHaveAttribute('inert');
+      fireEvent.click(screen.getByTestId('extra-action'));
+      expect(onAdditional).toHaveBeenCalledOnce();
     });
   });

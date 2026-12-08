@@ -14,15 +14,53 @@ test('FileRow contains long additional text and preserves actions at 320px', asy
   await expect(row.getByRole('button', { name: /Удалить файл/ })).toHaveCSS('width', '24px');
 });
 
-test('FileRow raw disabled actions are inert and cannot receive browser focus', async ({ page }) => {
-  await page.goto('/iframe.html?id=components-elements-filerow--raw-disabled-actions&viewMode=story');
-  const row = page.getByTestId('file-row');
-  await expect(row).toBeVisible();
-  for (const slot of ['additional', 'trailing']) {
-    const wrapper = row.locator(`[data-file-item-slot="${slot}"]`);
-    await expect(wrapper).toHaveAttribute('inert', '');
-    const button = wrapper.locator('button');
-    await button.evaluate(el => el.focus());
-    await expect(button).not.toBeFocused();
-  }
-});
+for (const [story, testId] of [
+  ['components-elements-filerow--raw-disabled-actions', 'file-row'],
+  ['components-inputs-singlefileinput--filled-disabled-with-badge', 'single-file-input'],
+]) {
+  test(`${testId} exposes the disabled badge without re-enabling either action`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+    const row = page.getByTestId(testId);
+    const badge = row.getByText('Шаблон', { exact: true });
+    await expect(badge).toBeVisible();
+    const before = page.getByTestId('focus-before');
+    const after = page.getByTestId('focus-after');
+    await row.evaluate(el => {
+      const before = document.createElement('button');
+      const after = document.createElement('button');
+      before.dataset.testid = 'focus-before';
+      after.dataset.testid = 'focus-after';
+      el.before(before);
+      el.after(after);
+    });
+    await before.focus();
+    await page.keyboard.press('Tab');
+    await expect(after).toBeFocused();
+
+    // Playwright's synthesized ariaSnapshot may still include inert content.
+    // Query Chromium's native accessibility tree instead.
+    const cdp = await page.context().newCDPSession(page);
+    try {
+      await cdp.send('Accessibility.enable');
+      const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+      expect(nodes.some(n => !n.ignored && n.role?.value === 'StaticText' && n.name?.value === 'Шаблон')).toBe(true);
+      expect(nodes.some(n => !n.ignored && n.role?.value === 'button' && ['Дополнительно', 'Действие'].includes(n.name?.value))).toBe(false);
+    } finally {
+      await cdp.detach();
+    }
+
+    for (const slot of ['additional', 'trailing']) {
+      const button = row.locator(`[data-file-item-slot="${slot}"] button`);
+      expect(await button.evaluate(el => Boolean(el.closest('[inert]')))).toBe(true);
+      await button.evaluate(el => {
+        el.addEventListener('click', () => el.setAttribute('data-probe-activated', 'true'));
+        el.focus();
+      });
+      await expect(button).not.toBeFocused();
+      const bounds = (await button.boundingBox())!;
+      await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+      await expect(button).not.toHaveAttribute('data-probe-activated', 'true');
+    }
+  });
+}
