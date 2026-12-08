@@ -74,7 +74,7 @@ describe('File upload visual contract', () => {
     expectRuleValue('.fdoc-file-item__name-slot > .fdoc-tooltip-anchor', 'width', '100%');
     expectRuleValue('.fdoc-file-item__right', 'flex-shrink', '1');
     expectRuleValue('.fdoc-file-item__right', 'max-width', '100%');
-    expectRuleValue('.fdoc-file-item__right--text', 'flex-shrink', '0');
+    expectRuleValue('.fdoc-file-item__right--text', 'flex-shrink', '1');
     expectRuleValue('.fdoc-file-item__right--component', 'min-width', '0');
     expectRuleValue('.fdoc-file-item__right--component', 'max-width', '100%');
     expectRuleValue('.fdoc-file-item__additional', 'min-width', '0');
@@ -83,6 +83,8 @@ describe('File upload visual contract', () => {
     expectRuleValue('.fdoc-file-item__additional--component', 'min-width', '0');
     expectRuleValue('.fdoc-file-item__additional--component', 'max-width', '100%');
     expectRuleValue('.fdoc-file-item__additional-text', 'white-space', 'nowrap');
+    expectRuleValue('.fdoc-file-item__additional-text', 'text-overflow', 'ellipsis');
+    expectRuleValue('.fdoc-file-item--disabled .fdoc-file-item__leading', 'color', 'var(--icon-base-secondary-disabled)');
     expectRuleValue('.fdoc-file-item__additional-text', 'color', 'var(--text-base-secondary)');
   });
 

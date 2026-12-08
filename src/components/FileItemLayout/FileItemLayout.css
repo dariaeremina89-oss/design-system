@@ -91,7 +91,7 @@
 }
 
 .fdoc-file-item__right--text {
-  flex-shrink: 0;
+  flex-shrink: 1;
 }
 
 .fdoc-file-item__right--component {
@@ -109,7 +109,7 @@
 }
 
 .fdoc-file-item__additional--text {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
 }
 
 .fdoc-file-item__additional--component {
@@ -129,6 +129,9 @@
   font-weight: var(--page-body-weight-base);
   line-height: var(--page-body-line-height);
   white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .fdoc-file-item__trailing {
@@ -177,7 +180,10 @@
   color: var(--text-base-default-disabled);
 }
 
-.fdoc-file-item--disabled .fdoc-file-item__leading,
+.fdoc-file-item--disabled .fdoc-file-item__leading {
+  color: var(--icon-base-secondary-disabled);
+}
+
 .fdoc-file-item--disabled .fdoc-file-item__additional-text {
   color: var(--text-base-secondary-disabled);
 }

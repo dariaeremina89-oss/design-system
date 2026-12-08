@@ -260,7 +260,7 @@ export function FileRow({
       fileName={fileName}
       weight={weight}
       additionalContent={additionalContent}
-      trailingAction={resolvedTrailing}
+      trailingAction={trailingAction === undefined ? () => resolvedTrailing : trailingAction}
       message={message}
       leading={leading}
       leadingIcon={leadingIcon}

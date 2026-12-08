@@ -31,6 +31,8 @@ const meta = {
     size: { control: 'select', options: ['desktop', 'mobile'] },
     validationMessage: { control: 'text' },
     accept: { control: 'text' },
+    maxFileSize: { control: 'text' },
+    onValidationError: { action: 'validationError' },
     buttonText: { control: 'text' },
     placeholder: { control: 'text' },
     file: { control: false },
@@ -136,3 +138,5 @@ export const FilledWarning: Story = {
 
 export const Skeleton: Story = { args: { type: 'skeleton' } };
 export const MobileSkeleton: Story = { args: { type: 'skeleton', size: 'mobile' } };
+
+export const FileValidation: Story = { args: { accept: '.pdf', maxFileSize: '1 МБ' } };
