@@ -1,5 +1,7 @@
 import { qualityDocs } from '../../docs/quality';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Badge } from '../Badge/Badge';
+import { ButtonIcon } from '../ButtonIcon/ButtonIcon';
 import { Link } from '../Link/Link';
 import { singleFileInputDocs } from '../../docs/file-upload';
 import { SingleFileInput } from './SingleFileInput';
@@ -140,3 +142,14 @@ export const Skeleton: Story = { args: { type: 'skeleton' } };
 export const MobileSkeleton: Story = { args: { type: 'skeleton', size: 'mobile' } };
 
 export const FileValidation: Story = { args: { accept: '.pdf', maxFileSize: '1 МБ' } };
+
+export const FilledDisabledWithBadge: Story = {
+  args: {
+    type: 'disabled',
+    fileProps: {
+      fileName: 'Договор.pdf',
+      additionalContent: <><Badge size="medium" state="disabled">Шаблон</Badge><ButtonIcon aria-label="Дополнительно" icon="more-vertical" size="xsmall" /></>,
+      trailingAction: <ButtonIcon aria-label="Действие" icon="more-vertical" size="xsmall" />,
+    },
+  },
+};
