@@ -30,7 +30,7 @@ const button = componentDoc({
 - \`isLoading\` — Loading и блокировка повторного действия;
 - \`fullWidth\` — ширина родителя;
 - \`skeletonWidth\` — фиксированная ширина Skeleton.`,
-  variants: `Hover и Pressed меняют фон. Focused добавляет внешнюю рамку. Disabled использует disabled-токены и нативный disabled. Skeleton заменяет кнопку неинтерактивной формой. Badge внутри Button синхронизирует цвет и disabled-состояние с кнопкой.`,
+  variants: `Hover и Pressed меняют фон. Focused добавляет внешнюю рамку. Disabled использует disabled-токены и нативный disabled. Skeleton заменяет кнопку неинтерактивной формой. Badge внутри Button синхронизирует размер, цвет и disabled-состояние с кнопкой.`,
   geometry: `| Size | Высота | Padding Y / X | Gap | Icon / Badge |
 | --- | ---: | ---: | ---: | ---: |
 | small | 32 | 8 / 12 | 2 | 16 |
@@ -41,7 +41,7 @@ const button = componentDoc({
 Радиус — \`--radius-middle\`. Small использует Caption Strong 12/16, Medium — Body Strong 14/20, Large/Giant — Subtitle Strong 16/24. Focus-рамка \`--border-large\` не меняет layout-размер.`,
   behavior: `Текст однострочный и сокращается многоточием. Loading блокирует повторное действие. Для основного действия используется нативный button; дополнительные продуктовые ограничения остаются на уровне сценария.`,
   responsive: `Размер кнопки и типографика не уменьшаются на мобильных. \`fullWidth\` растягивает кнопку только по горизонтали.`,
-  accessibility: `Нативный button поддерживает Tab, Enter и Space. Для варианта только с иконкой обязательно доступное имя.`,
+  accessibility: `Нативный button поддерживает Tab, Enter и Space. Повторные keydown при удержании Enter или Space не запускают действие повторно. Иконки и Badge не входят в доступное имя; для варианта только с иконкой обязательно доступное имя.`,
   checklist: [
     'Все размеры, цвета и состояния соответствуют токенам.',
     'Focus не меняет внешнюю геометрию.',

@@ -1,6 +1,7 @@
 import { qualityDocs } from '../../docs/quality';
 import { coreDocs } from '../../docs/core-components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 import { Badge, type BadgeSize } from '../Badge/Badge';
 import { iconNames } from '../Icon/Icon';
 import { Button, type ButtonColor, type ButtonSize, type ButtonState } from './Button';
@@ -186,3 +187,14 @@ export const SkeletonWithSlots: Story = {
     </div>
   ),
 };
+
+function KeyboardActivationExample() {
+  const [clicks, setClicks] = useState(0);
+  const [submits, setSubmits] = useState(0);
+  return <form onSubmit={event => { event.preventDefault(); setSubmits(value => value + 1); }}>
+    <Button type="submit" text="Отправить" badgeRight={<Badge size="giant">2</Badge>} onClick={() => setClicks(value => value + 1)} />
+    <div data-testid="activation-count">{clicks}</div>
+    <div data-testid="submit-count">{submits}</div>
+  </form>;
+}
+export const KeyboardActivation: Story = { render: () => <KeyboardActivationExample /> };

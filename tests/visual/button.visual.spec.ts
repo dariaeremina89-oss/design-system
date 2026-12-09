@@ -101,3 +101,41 @@ test('Button skeleton uses the shared animated atom and Figma radius', async ({ 
   await expect(skeleton.first()).toHaveCSS('border-radius', '8px');
   await expect(skeleton.first()).toHaveCSS('background-color', 'rgba(85, 89, 99, 0.16)');
 });
+
+test('Button preserves native keyboard activation and form submit without key repeat', async ({ page }) => {
+  const root = await openStory(page, 'components-buttons-button--keyboard-activation');
+  const button = root.getByRole('button', { name: 'Отправить', exact: true });
+  await button.focus();
+  await page.keyboard.down('Enter');
+  await page.keyboard.down('Enter');
+  await page.keyboard.down('Enter');
+  await page.keyboard.up('Enter');
+  await expect(root.getByTestId('activation-count')).toHaveText('1');
+  await expect(root.getByTestId('submit-count')).toHaveText('1');
+  await page.keyboard.press('Space');
+  await expect(root.getByTestId('activation-count')).toHaveText('2');
+  await expect(root.getByTestId('submit-count')).toHaveText('2');
+  await button.click();
+  await expect(root.getByTestId('activation-count')).toHaveText('3');
+  await expect(root.getByTestId('submit-count')).toHaveText('3');
+});
+
+for (const width of [320, 390, 768, 1280]) {
+  test(`Button typography and Badge geometry remain fixed at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const root = await openStory(page, 'components-buttons-button--all-sizes-with-elements');
+    await page.evaluate(() => document.fonts.ready);
+    for (const [size, height, icon, font, line] of [
+      ['small', 32, 16, 12, 16], ['medium', 40, 20, 14, 20], ['large', 48, 24, 16, 24], ['giant', 56, 28, 16, 24],
+    ] as const) {
+      const button = root.getByTestId(`button-all-elements-${size}`);
+      await expect(button).toHaveCSS('height', `${height}px`);
+      await expect(button.getByTestId('button-text')).toHaveCSS('font-size', `${font}px`);
+      await expect(button.getByTestId('button-text')).toHaveCSS('line-height', `${line}px`);
+      for (const side of ['left', 'right']) {
+        await expect(button.getByTestId(`button-icon-${side}`)).toHaveCSS('width', `${icon}px`);
+        await expect(button.getByTestId(`button-badge-${side}`).locator('[data-badge-size]')).toHaveCSS('height', `${icon}px`);
+      }
+    }
+  });
+}

@@ -82,9 +82,9 @@ function getButtonBadgeColor(color: ButtonColor): BadgeColor {
   return color === 'inverse' || color === 'inverse-primary' ? 'primary' : 'inverse';
 }
 
-function renderButtonBadge(badge: ReactNode, color: BadgeColor, state: BadgeState) {
+function renderButtonBadge(badge: ReactNode, color: BadgeColor, state: BadgeState, size: ButtonSize) {
   if (!isValidElement<BadgeProps>(badge) || badge.type !== Badge) return badge;
-  return cloneElement(badge, { color, state });
+  return cloneElement(badge, { color, state, size });
 }
 
 export function Button({
@@ -111,6 +111,7 @@ export function Button({
   disabled,
   'aria-busy': ariaBusy,
   type = 'button',
+  onKeyDown,
   'data-testid': testId,
   ...props
 }: ButtonProps) {
@@ -167,6 +168,10 @@ export function Button({
       className={classes}
       style={buttonStyle}
       disabled={isDisabled}
+      onKeyDown={event => {
+        if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault();
+        onKeyDown?.(event);
+      }}
       aria-busy={isLoading || ariaBusy}
       data-testid={testId ?? 'button'}
       data-button-state={state}
@@ -174,7 +179,7 @@ export function Button({
       data-button-loading={isLoading}
     >
       {(isLoading || hasLeftIcon) && (
-        <span className="fdoc-button__icon fdoc-button__icon--left" data-testid={isLoading ? 'button-loading' : 'button-icon-left'}>
+        <span className="fdoc-button__icon fdoc-button__icon--left" data-testid={isLoading ? 'button-loading' : 'button-icon-left'} aria-hidden="true">
           {isLoading ? (
             <ProgressIndicator
               type="circular"
@@ -189,8 +194,8 @@ export function Button({
         </span>
       )}
       {hasLeftBadge && (
-        <span className="fdoc-button__badge fdoc-button__badge--left" data-testid="button-badge-left">
-          {renderButtonBadge(badgeLeft, buttonBadgeColor, buttonBadgeState)}
+        <span className="fdoc-button__badge fdoc-button__badge--left" data-testid="button-badge-left" aria-hidden="true">
+          {renderButtonBadge(badgeLeft, buttonBadgeColor, buttonBadgeState, size)}
         </span>
       )}
       {hasText && (
@@ -199,12 +204,12 @@ export function Button({
         </span>
       )}
       {hasRightBadge && (
-        <span className="fdoc-button__badge fdoc-button__badge--right" data-testid="button-badge-right">
-          {renderButtonBadge(badgeRight, buttonBadgeColor, buttonBadgeState)}
+        <span className="fdoc-button__badge fdoc-button__badge--right" data-testid="button-badge-right" aria-hidden="true">
+          {renderButtonBadge(badgeRight, buttonBadgeColor, buttonBadgeState, size)}
         </span>
       )}
       {hasRightIcon && (
-        <span className="fdoc-button__icon fdoc-button__icon--right" data-testid="button-icon-right">
+        <span className="fdoc-button__icon fdoc-button__icon--right" data-testid="button-icon-right" aria-hidden="true">
           {rightIcon}
         </span>
       )}
