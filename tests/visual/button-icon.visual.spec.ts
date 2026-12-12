@@ -144,3 +144,70 @@ test('ButtonIcon activates with Enter and Space and skips disabled in Tab order'
     await expect(page.getByRole('button', { name: 'disabled', exact: true })).not.toBeFocused();
   }
 });
+
+test('ButtonIcon renders all 288 Figma variants with correct geometry and tokens', async ({ page }) => {
+  const root = await openStory(page, 'components-buttons-buttonicon--full-variant-matrix');
+  await expect(root.locator('[data-testid^="button-icon-matrix-"]:not([data-testid$="-skeleton-icon"])')).toHaveCount(288);
+  await page.evaluate(() => document.fonts.ready);
+  const errors = await root.evaluate((element, contract) => {
+    const sizes = { xxsmall: [16,16], xsmall: [24,16], small: [32,16], medium: [40,24], large: [48,32], giant: [56,40] };
+    const states = ['default', 'hover', 'focused', 'pressed', 'disabled', 'skeleton'];
+    const errors: string[] = [];
+    for (const [color, scheme] of Object.entries(contract)) {
+      const [background, icon, disabledIcon, focus] = scheme;
+      for (const [size, [width, glyph]] of Object.entries(sizes)) {
+        for (const state of states) {
+          const key = `${color}-${size}-${state}`;
+          const button = element.querySelector<HTMLElement>(`[data-testid="button-icon-matrix-${key}"]`);
+          if (!button) { errors.push(key + ': missing'); continue; }
+          const style = getComputedStyle(button);
+          const rect = button.getBoundingClientRect();
+          const check = (condition: boolean, property: string) => { if (!condition) errors.push(key + ': ' + property); };
+          check(rect.width === width && rect.height === width, 'outer dimensions');
+          check(style.borderRadius === '9999px', 'radius');
+          if (state === 'skeleton') {
+            check(button.getAttribute('aria-hidden') === 'true' && button.tagName !== 'BUTTON', 'skeleton semantics');
+            const placeholder = button.querySelector('.fdoc-skeleton--icon');
+            const iconOnly = color === 'tertiary' || color === 'neutral';
+            check(Boolean(placeholder) === iconOnly, 'skeleton type');
+            if (placeholder) {
+              const bounds = placeholder.getBoundingClientRect();
+              check(bounds.width === glyph && bounds.height === glyph, 'skeleton icon dimensions');
+            }
+            continue;
+          }
+          const iconElement = button.querySelector('[data-icon]');
+          const bounds = iconElement?.getBoundingClientRect();
+          check(bounds?.width === glyph && bounds.height === glyph, 'glyph dimensions');
+          if (bounds) check(Math.abs(bounds.x + bounds.width/2 - rect.x - rect.width/2) < 0.6 && Math.abs(bounds.y + bounds.height/2 - rect.y - rect.height/2) < 0.6, 'glyph centering');
+          check((button as HTMLButtonElement).disabled === (state === 'disabled'), 'disabled semantics');
+          const transparent = background === 'transparent';
+          const bg = transparent && ['default','focused','disabled'].includes(state) ? 'transparent' : `--background-${transparent ? 'base-default' : background}${['hover','pressed','disabled'].includes(state) ? '-' + state : ''}`;
+          const probe = document.createElement('span');
+          button.appendChild(probe);
+          const resolve = (token: string) => { probe.style.color = token === 'transparent' ? token : `var(${token})`; return getComputedStyle(probe).color; };
+          check(style.backgroundColor === resolve(bg), 'background token');
+          check(style.color === resolve(`--icon-${state === 'disabled' ? disabledIcon : icon}`), 'icon token');
+          if (state === 'focused') check(style.outlineWidth === '4px' && style.outlineStyle === 'solid' && style.outlineColor === resolve(`--border-${focus}`), 'focus stroke');
+          probe.remove();
+        }
+      }
+    }
+    return errors;
+  }, schemes);
+  expect(errors).toEqual([]);
+});
+
+for (const width of [320, 390, 768, 1280]) {
+  test(`ButtonIcon sizes stay fixed at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 700 });
+    const root = await openStory(page, 'components-buttons-buttonicon--all-sizes');
+    for (const [size, buttonSize, iconSize] of [['xxsmall',16,16], ['xsmall',24,16], ['small',32,16], ['medium',40,24], ['large',48,32], ['giant',56,40]] as const) {
+      const button = root.getByRole('button', { name: size, exact: true });
+      await expect(button).toHaveCSS('width', `${buttonSize}px`);
+      await expect(button).toHaveCSS('height', `${buttonSize}px`);
+      await expect(button.locator('[data-icon]')).toHaveCSS('width', `${iconSize}px`);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+}

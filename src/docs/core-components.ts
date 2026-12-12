@@ -89,7 +89,7 @@ const buttonIcon = componentDoc({
 | large | 48 | 32 | 8 |
 | giant | 56 | 40 | 8 |
 
-Радиус — \`--radius-full\`. Focus-рамка \`--border-large\` рисуется снаружи и не меняет размер layout-бокса.`,
+Радиус — \`--radius-full\`. Figma содержит полную матрицу из 288 вариантов (6 размеров × 8 цветов × 6 состояний). Focus-рамка \`--border-large\` рисуется снаружи и не меняет размер layout-бокса.`,
   responsive: `Размер кнопки и иконки не уменьшается на мобильных.`,
   accessibility: `Используется нативный button. \`aria-label\` обязателен; Tab, Enter и Space работают нативно. Disabled исключается из Tab-порядка.`,
   checklist: [

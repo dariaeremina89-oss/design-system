@@ -41,7 +41,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 export const AllSizes: Story = {
   render: (args) => (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16 }}>
       {(['xxsmall', 'xsmall', 'small', 'medium', 'large', 'giant'] as const).map((size) => (
         <ButtonIcon {...args} key={size} size={size} aria-label={size} />
       ))}
@@ -79,6 +79,27 @@ export const StateMatrix: Story = {
           ))}</tr>
         ))}</tbody>
       </table>
+    </div>
+  ),
+};
+
+export const FullVariantMatrix: Story = {
+  render: args => (
+    <div style={{ display: 'grid', minWidth: 0, gap: 24 }}>
+      {(['primary', 'secondary', 'tertiary', 'neutral', 'base', 'inverse', 'inverse-primary', 'inverse-light'] as const).map(color => (
+        <section key={color} style={{ minWidth: 0, overflowX: 'auto', padding: 8 }} aria-label={color}>
+          <table style={{ borderSpacing: 12 }}>
+            <thead><tr><th scope="col">Size</th>{(['default', 'hover', 'focused', 'pressed', 'disabled', 'skeleton'] as const).map(state => <th scope="col" key={state}>{state}</th>)}</tr></thead>
+            <tbody>{(['xxsmall', 'xsmall', 'small', 'medium', 'large', 'giant'] as const).map(size => (
+              <tr key={size}><th scope="row">{size}</th>{(['default', 'hover', 'focused', 'pressed', 'disabled', 'skeleton'] as const).map(state => (
+                <td key={state} style={{ textAlign: 'center', padding: 4 }}>
+                  <ButtonIcon {...args} color={color} size={size} state={state} aria-label={`${color} ${size} ${state}`} data-testid={`button-icon-matrix-${color}-${size}-${state}`} />
+                </td>
+              ))}</tr>
+            ))}</tbody>
+          </table>
+        </section>
+      ))}
     </div>
   ),
 };
