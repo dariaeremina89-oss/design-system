@@ -4,12 +4,17 @@ These rules apply to any contributor or AI assistant, independent of tooling.
 
 ## Scope and authority
 - Audit implemented components, public subcomponents and shared foundations. Do not implement additional Figma components without request.
-- Figma defines visual design and token intent; Notion defines documented semantics and behavior; React source shows actual behavior. Storybook Docs and stories must match agreed requirements. Escalate conflicts instead of silently changing the specification.
+- Latest explicitly approved decisions override older documentation. Check prior decisions before classifying a discrepancy as a component defect.
+- Current Figma is the visual reference unless a later explicit decision supersedes it. Preserve approved token values and visual geometry; correct only implementation mismatches.
+- Current React source and Storybook are evidence of implemented behavior and may include later approved refinements. Existing behavior and green tests alone do not prove approval.
+- Notion is a historical/reference source and may be outdated. A discrepancy with Notion alone is not a defect. If code follows a newer approved decision, update the documentation instead.
+- Separate confirmed implementation defects, stale documentation, and unresolved design/behavior conflicts. Do not silently decide the last category. Keep existing behavior pending resolution, and record the conflict separately.
+- Do not infer approval of a particular design decision from generic requests to continue an audit. Never publish private chat transcripts or internal source links.
 - This is a public repository. Never commit credentials, private design/documentation exports or sensitive screenshots.
 
 ## Review before changes
 1. Identify component exports, stories (including src/catalog), Docs, styles, tests, dependencies and consumers.
-2. Consult authoritative design and behavior requirements when accessible. Record missing access as blocked, not passed.
+2. Check the latest agreed decisions, current Figma, implementation, Storybook and Notion. Identify which source is current for each requirement; record missing access as blocked, not passed.
 3. Establish baseline CI, browser behavior and relevant states. Separate migration changes from component corrections.
 4. In audit-only work, record findings without altering components or approved visual baselines.
 

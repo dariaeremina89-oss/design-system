@@ -121,7 +121,7 @@ describe('MultipleFileInput', () => {
         showButtons
         showDropzone
         totalSize="2 Б"
-        validation={{ formats: '.pdf', maxQuantity: 1, maxFileSize: '10 Б', maxTotalSize: '2 Б' }}
+        validation={{ formats: '.pdf', maxQuantity: 2, maxFileSize: '10 Б', maxTotalSize: '2 Б' }}
         dropzoneProps={{ onValidationError: dropzoneValidationError }}
         onAddFiles={onAddFiles}
         onValidationError={onValidationError}
@@ -130,18 +130,19 @@ describe('MultipleFileInput', () => {
     const pickers = container.querySelectorAll('input[type="file"]');
     const nextFile = new File(['x'], 'next.pdf', { type: 'application/pdf' });
 
-    fireEvent.change(pickers[0], { target: { files: [nextFile] } });
-    fireEvent.change(pickers[1], { target: { files: [nextFile] } });
+    const secondFile = new File(['x'], 'second.pdf', { type: 'application/pdf' });
+    fireEvent.change(pickers[0], { target: { files: [nextFile, secondFile] } });
+    fireEvent.change(pickers[1], { target: { files: [nextFile, secondFile] } });
 
     expect(onAddFiles).not.toHaveBeenCalled();
     expect(onValidationError).toHaveBeenCalledTimes(2);
     expect(dropzoneValidationError).toHaveBeenCalledTimes(1);
     expect(onValidationError).toHaveBeenNthCalledWith(1, expect.arrayContaining([
-      expect.objectContaining({ reason: 'quantity', limit: 1 }),
+      expect.objectContaining({ reason: 'quantity', limit: 2 }),
       expect.objectContaining({ reason: 'total-size', limit: '2 Б' }),
     ]));
     expect(onValidationError).toHaveBeenNthCalledWith(2, expect.arrayContaining([
-      expect.objectContaining({ reason: 'quantity', limit: 1 }),
+      expect.objectContaining({ reason: 'quantity', limit: 2 }),
       expect.objectContaining({ reason: 'total-size', limit: '2 Б' }),
     ]));
   });
@@ -292,5 +293,39 @@ describe('MultipleFileInput audit regressions', () => {
     fireEvent.pointerUp(handles[0], { pointerId: 1, clientX: 0, clientY: Number.MAX_SAFE_INTEGER });
     expect(onReorder).not.toHaveBeenCalled();
     expect(screen.queryByTestId('file-row-drop-indicator')).not.toBeInTheDocument();
+  });
+});
+
+describe('MultipleFileInput agreed quantity limit', () => {
+  it('disables both add controls at capacity and re-enables after a file is removed', () => {
+    const onChooseFiles = vi.fn();
+    const onAddFiles = vi.fn();
+    const onDeleteAll = vi.fn();
+    const props = { showButtons: true, showDropzone: true, showCollapse: false, validation: { maxQuantity: 2 }, onChooseFiles, onAddFiles, onDeleteAll };
+    const { container, rerender } = render(<MultipleFileInput {...props} files={files} />);
+    const choose = screen.getByRole('button', { name: 'Выбрать файл' });
+    expect(choose).toBeDisabled();
+    expect(screen.getByTestId('dropzone')).toHaveAttribute('aria-disabled', 'true');
+    const pickers = container.querySelectorAll('input[type="file"]');
+    for (const picker of pickers) {
+      expect(picker).toBeDisabled();
+      fireEvent.change(picker, { target: { files: [new File(['x'], 'next.pdf')] } });
+    }
+    fireEvent.click(choose);
+    expect(onChooseFiles).not.toHaveBeenCalled();
+    expect(onAddFiles).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Удалить все' }));
+    expect(onDeleteAll).toHaveBeenCalledOnce();
+    rerender(<MultipleFileInput {...props} files={[files[0]]} />);
+    expect(choose).toBeEnabled();
+    expect(screen.getByTestId('dropzone')).toHaveAttribute('aria-disabled', 'false');
+    for (const picker of container.querySelectorAll('input[type="file"]')) expect(picker).toBeEnabled();
+  });
+
+  it('preserves explicit skeleton and disabled Dropzone states', () => {
+    const { rerender } = render(<MultipleFileInput files={files} showDropzone validation={{ maxQuantity: 2 }} dropzoneProps={{ state: 'skeleton' }} />);
+    expect(screen.getByTestId('dropzone-skeleton')).toBeInTheDocument();
+    rerender(<MultipleFileInput files={[]} showDropzone validation={{ maxQuantity: 2 }} dropzoneProps={{ state: 'disabled' }} />);
+    expect(screen.getByTestId('dropzone')).toHaveAttribute('aria-disabled', 'true');
   });
 });
