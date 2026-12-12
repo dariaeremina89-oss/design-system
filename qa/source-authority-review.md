@@ -25,3 +25,7 @@ Policy: latest explicit approval, current Figma for visual design, implementatio
 | SingleFileInput | Local file validation API | Verify previously agreed behavior before final acceptance. |
 
 This is a reconciliation of specific requirements, not final visual or accessibility acceptance. No private chat transcripts or design exports included.
+
+## Documentation synchronization
+
+The existing six component specification pages were updated for confirmed requirements. Storybook Docs are updated in the relevant component packages. The two unresolved policies (general reorder barriers and long/multiline Additional content) remain explicitly identified rather than presented as approved requirements. Publication status is tracked separately from documentation changes.
