@@ -179,7 +179,7 @@ export function SingleFileInput({
       />
 
       <span className="fdoc-single-file-input__icon">
-        <Icon name={invalid && !disabled ? 'filled/exclamation_circle_filled' : 'doc-paper'} size={24} />
+        <Icon name={invalid ? 'filled/exclamation_circle_filled' : 'doc-paper'} size={24} />
       </span>
       <span className="fdoc-single-file-input__content">
         <span className="fdoc-single-file-input__label">{disabled ? 'Загрузка файлов недоступна' : placeholder}</span>

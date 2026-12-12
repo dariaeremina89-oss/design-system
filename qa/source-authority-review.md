@@ -19,8 +19,9 @@ Policy: latest explicit approval, current Figma for visual design, implementatio
 | MultipleFileInput | Add controls disabled at maxQuantity; batches validated when capacity remains | Previously approved; correction and regression tests in this branch. |
 | MultipleFileInput | Common validation for picker and Dropzone | Retain consistency; review defaults against current usage. |
 | Dropzone | Skeleton measures expected loaded content | Previously approved; retain. |
-| Dropzone | Center Disabled requirements and removal of fixed minimum height | Verify current Figma variants and recent decisions; do not infer approval from historical documentation. |
+| Dropzone | Center Disabled requirements and removal of fixed minimum height | Current Figma confirms requirements are hidden in Center Disabled; restore hidden requirements, retain content-driven height. |
 | SingleFileInput | Responsive Button/ButtonIcon | Existing tested behavior; retain until evidence of a conflicting newer decision. |
-| SingleFileInput | Local file validation API and Disabled/Error icon | Verify current design and previously agreed behavior before declaring final acceptance. |
+| SingleFileInput | Disabled/Error icon | Current Figma confirms error icon in both desktop and mobile Disabled + Error. Restore semantic icon and existing disabled error token. |
+| SingleFileInput | Local file validation API | Verify previously agreed behavior before final acceptance. |
 
 This is a reconciliation of specific requirements, not final visual or accessibility acceptance. No private chat transcripts or design exports included.

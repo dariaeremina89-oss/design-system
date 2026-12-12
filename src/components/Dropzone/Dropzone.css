@@ -149,10 +149,6 @@
   color: var(--icon-base-default-light-disabled);
 }
 
-.fdoc-dropzone--disabled .fdoc-dropzone__requirements {
-  color: var(--text-base-secondary-disabled);
-}
-
 .fdoc-dropzone-skeleton {
   display: block;
   position: relative;
