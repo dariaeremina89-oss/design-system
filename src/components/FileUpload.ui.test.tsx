@@ -35,6 +35,7 @@ describe('File upload visual contract', () => {
     expectRuleValue('.fdoc-single-file-input__content', 'gap', 'var(--space-4)');
     expectRuleValue('.fdoc-single-file-input__validation-message', 'line-height', 'var(--page-caption-line-height)');
     expectRuleValue('.fdoc-single-file-input__pick', 'flex', '0 0 auto');
+    expectRuleValue('.fdoc-single-file-input--empty.fdoc-single-file-input--disabled.fdoc-single-file-input--validation-error .fdoc-single-file-input__icon', 'color', 'var(--icon-error-secondary-disabled)');
   });
 
   it('keeps shared filled-file dimensions, spacing, inset border and semantic Message tokens', () => {
@@ -111,7 +112,6 @@ describe('File upload visual contract', () => {
     expectRuleValue('.fdoc-dropzone--disabled', '--fdoc-dropzone-border-color', 'var(--border-base-default-disabled)');
     expectRuleValue('.fdoc-dropzone--disabled .fdoc-dropzone__icon', 'color', 'var(--icon-base-default-light-disabled)');
     expectRuleValue('.fdoc-dropzone--center', 'min-height', '');
-    expectRuleValue('.fdoc-dropzone--disabled .fdoc-dropzone__requirements', 'color', 'var(--text-base-secondary-disabled)');
     expectRuleValue('.fdoc-dropzone-skeleton', 'height', '');
     expectRuleValue('.fdoc-dropzone-skeleton', 'position', 'relative');
     expectRuleValue('.fdoc-dropzone-skeleton__layout', 'visibility', 'hidden');

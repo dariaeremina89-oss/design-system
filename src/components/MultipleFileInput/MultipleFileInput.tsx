@@ -93,6 +93,7 @@ export function MultipleFileInput({
     maxTotalSize: validation?.maxTotalSize ?? dropzoneProps?.maxTotalSize ?? defaultValidation?.maxTotalSize,
   };
 
+  const quantityLimitReached = effectiveValidation.maxQuantity !== undefined && count >= effectiveValidation.maxQuantity;
   const reportValidationError = (issues: FileUploadValidationIssue[]) => {
     onValidationError?.(issues);
   };
@@ -120,6 +121,7 @@ export function MultipleFileInput({
   };
 
   const chooseFiles = () => {
+    if (quantityLimitReached) return;
     onChooseFiles?.();
     fileInputRef.current?.click();
   };
@@ -204,9 +206,10 @@ export function MultipleFileInput({
         hidden
         type="file"
         multiple
+        disabled={quantityLimitReached}
         accept={formatsToAccept(effectiveValidation.formats)}
         onChange={event => {
-          addFiles(Array.from(event.target.files ?? []));
+          if (!quantityLimitReached) addFiles(Array.from(event.target.files ?? []));
           event.currentTarget.value = '';
         }}
       />
@@ -219,6 +222,7 @@ export function MultipleFileInput({
                 size="large"
                 color="primary"
                 iconLeft="arrow-upload"
+                disabled={quantityLimitReached}
                 onClick={chooseFiles}
               >
                 Выбрать файл
@@ -236,6 +240,7 @@ export function MultipleFileInput({
               showMaxFileSize
               showMaxTotalSize
               {...dropzoneProps}
+              state={dropzoneProps?.state === 'skeleton' ? 'skeleton' : quantityLimitReached ? 'disabled' : dropzoneProps?.state}
               formats={effectiveValidation.formats}
               maxQuantity={effectiveValidation.maxQuantity}
               maxFileSize={effectiveValidation.maxFileSize}

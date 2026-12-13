@@ -193,12 +193,16 @@ describe('Dropzone', () => {
 });
 
 describe('Dropzone requirements and drag boundaries', () => {
-  it('keeps Center requirements visible in Disabled but removes Left requirements', () => {
+  it('hides requirements in both Disabled layouts and restores them on enable', () => {
     const { rerender } = render(<Dropzone align="center" state="disabled" showMaxQuantity showMaxTotalSize />);
+    expect(screen.queryByText(/Допустимые форматы/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Максимальное количество/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Максимальный общий размер/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Выбрать файл' })).toBeDisabled();
+    rerender(<Dropzone align="center" showMaxQuantity showMaxTotalSize />);
     expect(screen.getByText(/Допустимые форматы/)).toBeVisible();
     expect(screen.getByText(/Максимальное количество/)).toBeVisible();
     expect(screen.getByText(/Максимальный общий размер/)).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Выбрать файл' })).toBeDisabled();
     rerender(<Dropzone align="left" state="disabled" showMaxQuantity showMaxTotalSize />);
     expect(screen.queryByText(/Допустимые форматы/)).not.toBeInTheDocument();
   });

@@ -116,12 +116,12 @@ describe('SingleFileInput', () => {
     expect(document.querySelector('[data-icon="filled/exclamation_circle_filled"]')).toBeInTheDocument();
   });
 
-  it('keeps disabled empty validation anatomy and does not render the upload button', () => {
-    render(<SingleFileInput type="disabled" validationMessage="Ошибка файла" />);
+  it.each(['desktop', 'mobile'] as const)('keeps the Figma error icon in disabled %s and omits the upload button', size => {
+    render(<SingleFileInput size={size} type="disabled" validationMessage="Ошибка файла" />);
     expect(screen.getByText('Загрузка файлов недоступна')).toBeInTheDocument();
     expect(screen.getByText('Ошибка файла')).toBeInTheDocument();
-    expect(document.querySelector('[data-icon="doc-paper"]')).toBeInTheDocument();
-    expect(document.querySelector('[data-icon="filled/exclamation_circle_filled"]')).not.toBeInTheDocument();
+    expect(document.querySelector('[data-icon="doc-paper"]')).not.toBeInTheDocument();
+    expect(document.querySelector('[data-icon="filled/exclamation_circle_filled"]')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Загрузить' })).not.toBeInTheDocument();
   });
 

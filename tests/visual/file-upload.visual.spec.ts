@@ -91,3 +91,15 @@ for (const width of [320, 390, 768, 1280]) {
     }
   });
 }
+
+test('Dropzone Center Disabled hides all requirements and retains content-driven Figma geometry', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const root = await open(page, 'dropzone--center-disabled');
+  const zone = root.getByTestId('dropzone');
+  await expect(zone).toBeVisible();
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await expect(zone).toHaveCSS('width', '456px');
+  await expect(zone).toHaveCSS('height', '116px');
+  await expect(zone.locator('.fdoc-dropzone__requirements')).toHaveCount(0);
+  await expect(zone.getByRole('button', { name: 'Выбрать файл' })).toBeDisabled();
+});

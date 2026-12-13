@@ -166,7 +166,7 @@ export function Dropzone({
           </Button>
           <div className="fdoc-dropzone__center-content">
             <strong>{title}</strong>
-            {(
+            {!disabled && (
               <Requirements
                 align={align}
                 formats={effectiveFormats}
