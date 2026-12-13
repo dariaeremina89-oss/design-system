@@ -58,16 +58,17 @@ const buttonFAB = componentDoc({
 - \`state\`: default / hover / focused / pressed / disabled / skeleton;
 - \`position\`: floating / inline;
 - стандартные button props, \`className\` и \`style\` передаются корню.`,
-  variants: `Hover и Pressed меняют фон, Focused использует фон Default и внешнюю рамку. Disabled блокирует действие. Skeleton — неинтерактивный круг без иконки.`,
+  variants: `Hover и Pressed меняют фон, Focused использует фон Default и внешнюю рамку. Disabled блокирует действие. Skeleton — неинтерактивный круг без иконки, 64 × 64 px. Полная матрица Figma: 4 цвета × 6 состояний (24 варианта).`,
   geometry: `Кнопка — \`--elements-64\`, иконка — \`--elements-40\`, padding — \`--space-12\`, радиус — \`--radius-full\`, тень — \`--shadow-s\`. Focus использует \`--border-large\` снаружи и не меняет размер.`,
   behavior: `Floating рендерится через portal в body и остается поверх прокручиваемого контента. Inline участвует в обычном layout и используется в сравнительных stories.`,
-  responsive: `Floating располагается справа внизу с \`--space-24\` плюс safe area. Токены темы должны быть доступны на корне документа. Отступ можно переопределить через style/className.`,
+  responsive: `Floating располагается справа внизу с \`--space-24\` плюс safe area; размер кнопки и иконки сохраняется на всех ширинах. Inline не фиксируется относительно viewport. Токены темы должны быть доступны на корне документа. Отступ можно переопределить через style/className.`,
   accessibility: `Используется нативный button. Tab переводит фокус, Enter и Space запускают действие. Disabled исключает кнопку из Tab-порядка, иконка декоративна для screen reader.`,
   checklist: [
     'На экране используется не более одного FAB.',
     'Floating не смещается при прокрутке родителя.',
     'Focused сохраняет размер 64 × 64.',
     'aria-label описывает действие, а не внешний вид иконки.',
+    'Все 24 комбинации сохраняют геометрию; Skeleton не содержит интерактивного контента.',
   ],
 });
 

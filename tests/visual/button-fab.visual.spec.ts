@@ -48,7 +48,7 @@ test('ButtonFAB supports keyboard activation and skips disabled', async ({ page 
 test('Floating stays fixed on scroll and mobile outside a transformed parent', async ({ page }) => {
   await page.goto('/iframe.html?id=components-actions-buttonfab--floating&viewMode=story');
   const button = page.getByRole('button', { name: 'Создать документ' });
-  for (const width of [1280, 375]) {
+  for (const width of [320, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     await expect(button).toHaveCSS('position', 'fixed');
     await expect(button).toHaveCSS('z-index', '200');
@@ -59,3 +59,17 @@ test('Floating stays fixed on scroll and mobile outside a transformed parent', a
     expect(await button.boundingBox()).toEqual(before);
   }
 });
+
+for (const width of [320, 390, 768, 1280]) {
+  test(`ButtonFAB Inline preserves fixed geometry at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/iframe.html?id=components-actions-buttonfab--default&viewMode=story');
+    const button = page.getByRole('button', { name: 'Создать документ' });
+    await expect(button).toHaveCSS('position', 'relative');
+    await expect(button).toHaveCSS('width', '64px');
+    await expect(button).toHaveCSS('height', '64px');
+    await expect(button.locator('[data-icon]')).toHaveCSS('width', '40px');
+    await expect(button.locator('[data-icon]')).toHaveCSS('height', '40px');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+}
