@@ -97,7 +97,7 @@ describe('ButtonToggle disabled selection regressions', () => {
     expect(screen.getByRole('radio', { name: 'Неделя' })).toHaveAttribute('aria-checked', 'true');
     await user.tab();
     expect(screen.getByRole('radio', { name: 'День' })).toHaveFocus();
-    await user.keyboard('{Space}');
+    await user.keyboard(' ');
     expect(change).toHaveBeenCalledWith('a');
     expect(screen.getByRole('radio', { name: 'Неделя' })).toHaveAttribute('aria-checked', 'true');
   });
