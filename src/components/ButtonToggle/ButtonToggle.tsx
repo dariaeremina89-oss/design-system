@@ -81,11 +81,13 @@ export function ButtonToggle({
   const active = items.some(option => option.value === selectedValue)
     ? selectedValue
     : items.find(option => !option.disabled)?.value;
+  // Keep a controlled selected value visible even if disabled, but provide a reachable enabled radio.
+  const tabStop = items.find(option => option.value === active && !option.disabled)?.value ?? items.find(option => !option.disabled)?.value;
   const canUseSelect = items.every(option => typeof option.label === 'string');
   const measurementKey = `${size}|${items.map(option => `${option.value}:${String(option.label)}:${option.iconLeft ?? ''}`).join('|')}`;
 
   function select(next: string) {
-    if (next === active) return;
+    if (disabled || isLoading || next === active || !items.some(option => option.value === next && !option.disabled)) return;
     if (value === undefined) setLocal(next);
     onValueChange?.(next);
   }
@@ -205,7 +207,7 @@ export function ButtonToggle({
               disabled={disabled || option.disabled}
               role="radio"
               aria-checked={option.value === active}
-              tabIndex={option.value === active ? 0 : -1}
+              tabIndex={!disabled && option.value === tabStop ? 0 : -1}
               onClick={() => select(option.value)}
               onKeyDown={event => {
                 const delta = event.key === 'ArrowRight' || event.key === 'ArrowDown'

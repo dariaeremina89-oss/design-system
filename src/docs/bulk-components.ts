@@ -352,13 +352,13 @@ Gap — space-8. Decoration: border-small с offset space-2. Focus не меня
 const buttonToggle = componentDoc({
   purpose: `**ButtonToggle** — сегментированный переключатель одного обязательного значения. Используйте для двух-трех равнозначных вариантов.`,
   anatomy: `Container + 2–3 сегмента Button + Divider только между двумя неактивными соседями.`,
-  api: `Уникальные items value/label, controlled/uncontrolled value, color primary/base/inverse, size small/medium, disabled сегментов и name формы.`,
-  variants: `Один сегмент выбран всегда. Primary: active Primary / inactive Secondary. Base: active Secondary / inactive Base. Inverse: active Inverse / inactive Secondary.`,
+  api: `\`options\` — уникальные value/label, опциональные iconLeft и disabled; \`value / defaultValue / onValueChange\` — controlled/uncontrolled выбор; \`color\`: primary/base/inverse; \`size\`: small/medium; \`disabled\`, \`isLoading\`, \`name\` формы.`,
+  variants: `В рабочей группе выбирается одно значение. Skeleton задается isLoading, сохраняет число сегментов и высоту Small/Medium; активный сегмент содержит Skeleton, остальные неинтерактивны. Primary: active Primary / inactive Secondary. Base: active Secondary / inactive Base. Inverse: active Inverse / inactive Secondary.`,
   geometry: `Small 32 px, Medium 40 px наследуют Button. Внешняя border-small, radius-middle.`,
   behavior: `Arrow keys и Home/End переключают доступные сегменты, Disabled пропускаются. Повторная активация выбранного сегмента не снимает выбор.`,
-  responsive: `Компонент остается в одну строку. Если варианты не помещаются, используйте другой control вместо уменьшения текста.`,
-  accessibility: `Container role=radiogroup, segments role=radio + aria-checked. Tab входит на выбранный сегмент.`,
-  checklist: ['Передано 2–3 уникальных value.','Выбран один доступный сегмент.','Divider только между неактивными соседями.','Arrow/Home/End меняют выбор и фокус.'],
+  responsive: `Компонент остается в одну строку. Если текстовые варианты не помещаются, автоматически используется Select с теми же значениями, выбором и disabled-состояниями. Измеряется ширина контейнера, а не только viewport. При восстановлении ширины возвращается ButtonToggle. Для произвольных ReactNode-label автоматический Select не поддерживается.`,
+  accessibility: `Container role=radiogroup, segments role=radio + aria-checked. Tab входит на выбранный доступный сегмент, а если выбранный disabled — на первый доступный; при полностью отключенной группе Tab ее пропускает. Controlled value не изменяется автоматически.`,
+  checklist: ['Передано 2–3 уникальных value.','Выбран один доступный сегмент.','Divider только между неактивными соседями.','Arrow/Home/End меняют выбор и фокус.','Select fallback сохраняет значение при изменении ширины.','Disabled выбранного сегмента не блокирует доступ к остальным.'],
 });
 
 const divider = componentDoc({

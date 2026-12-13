@@ -35,3 +35,14 @@ test('ButtonToggle also falls back in a narrow container on a wide viewport', as
   await expect(page.getByRole('combobox', { name: 'Тип организации' })).toBeVisible();
   expect(await page.locator('.fdoc-button-toggle-host').evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
 });
+
+test('ButtonToggle retains keyboard entry with a disabled selected segment', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 500 });
+  await page.goto('/iframe.html?id=components-actions-buttontoggle--disabled-selected&viewMode=story');
+  const group = page.getByRole('radiogroup');
+  await expect(group.getByRole('radio', { name: 'Неделя' })).toHaveAttribute('aria-checked', 'true');
+  await page.keyboard.press('Tab');
+  await expect(group.getByRole('radio', { name: 'День' })).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(group.getByRole('radio', { name: 'Месяц' })).toBeFocused();
+});

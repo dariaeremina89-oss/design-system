@@ -88,3 +88,25 @@ describe('ButtonToggle', () => {
     expect(new FormData(container.querySelector('form')!).get('kind')).toBe('medical');
   });
 });
+
+describe('ButtonToggle disabled selection regressions', () => {
+  it('preserves controlled selection but allows keyboard entry when the selected segment is disabled', async () => {
+    const user = userEvent.setup();
+    const change = vi.fn();
+    render(<ButtonToggle aria-label="Период" options={options} value="b" onValueChange={change} />);
+    expect(screen.getByRole('radio', { name: 'Неделя' })).toHaveAttribute('aria-checked', 'true');
+    await user.tab();
+    expect(screen.getByRole('radio', { name: 'День' })).toHaveFocus();
+    await user.keyboard('{Space}');
+    expect(change).toHaveBeenCalledWith('a');
+    expect(screen.getByRole('radio', { name: 'Неделя' })).toHaveAttribute('aria-checked', 'true');
+  });
+  it('does not expose a tab stop when every segment is disabled', async () => {
+    const user = userEvent.setup();
+    const change = vi.fn();
+    render(<><ButtonToggle options={options.map(option => ({ ...option, disabled: true }))} value="b" onValueChange={change} /><button>Следующий</button></>);
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Следующий' })).toHaveFocus();
+    expect(change).not.toHaveBeenCalled();
+  });
+});

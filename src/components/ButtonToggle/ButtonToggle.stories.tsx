@@ -60,3 +60,7 @@ export const Variants: Story = {
     </div>
   ),
 };
+
+export const DisabledSelected: Story = {
+  args: { value: 'week', options: [{ value: 'day', label: 'День' }, { value: 'week', label: 'Неделя', disabled: true }, { value: 'month', label: 'Месяц' }] },
+};
