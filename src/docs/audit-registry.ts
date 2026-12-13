@@ -51,6 +51,17 @@ export const reviewedEvidence: Partial<Record<QualityComponentName, Partial<Reco
       checkedAt: '2026-12-12',
     },
   },
+  ButtonFAB: {
+    states: {
+      status: 'pass',
+      source: 'Figma variant inventory / frontend type definitions',
+      expected: '4 цвета и 6 состояний, 24 варианта размером 64 × 64 px.',
+      actual: 'Все 24 комбинации присутствуют в Figma и поддерживаются API.',
+      evidence: 'Figma metadata; src/components/ButtonFAB/ButtonFAB.tsx; не пиксельная приемка.',
+      revision: '0336f4d2848073ce4bfb30a04a754774c2e7aa59',
+      checkedAt: '2026-12-13',
+    },
+  },
   ButtonIcon: {
     states: {
       status: 'pass',
